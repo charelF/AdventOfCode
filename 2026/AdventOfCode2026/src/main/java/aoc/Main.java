@@ -10,7 +10,7 @@ public class Main {
         String input = Files.readString(Path.of("src/main/resources", file));
         
         Day solution = switch (day) {
-            case 1 -> new Day01(input);
+            case 1 -> new Day01V2(input);
             default -> throw new IllegalArgumentException("no solution for day " + day);
         };
         
