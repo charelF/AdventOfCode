@@ -18,28 +18,23 @@ public record Day01V2(String input) implements Day {
          *
          * In this case, List<String> is more idiomatic. It is unmodifiable, cant grow/shrink/have elements replaced
          * So from a language POV it also gives stronger guarantees than an String array[] where entries can be replaced
-         * 
+         *
          * List<String> numbers = input.lines().toList();
-         * 
+         *
          * But we can take it even further and combine the parsing and counting:
          */
-        Map<Integer, Long> counts = 
-                input.lines()
-                    .map(Integer::parseInt)
-                    .collect(Collectors.groupingBy(n -> n, Collectors.counting()));
+        Map<Integer, Long> counts =
+                input.lines().map(Integer::parseInt).collect(Collectors.groupingBy(n -> n, Collectors.counting()));
 
-        Stream<Map.Entry<Integer, Long>> sorted = 
-                counts.entrySet().stream()
-                    .sorted(Map.Entry.comparingByValue(Comparator.reverseOrder()));
-                    
-        
+        Stream<Map.Entry<Integer, Long>> sorted =
+                counts.entrySet().stream().sorted(Map.Entry.comparingByValue(Comparator.reverseOrder()));
+
         return sorted.map(Map.Entry::getKey).toList();
     }
-    
+
     private static long productOf(List<Integer> numbers) {
         return numbers.stream().mapToLong(Integer::longValue).reduce(1, (a, b) -> a * b);
     }
-    
 
     public String part1() {
         return String.valueOf(productOf(byFrequency().subList(0, 3)));
