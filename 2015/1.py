@@ -9,4 +9,3 @@ for i, p in enumerate(lines):
     elif p == ")":
         floor -= 1
 print(f"part 1: {floor}")
-
