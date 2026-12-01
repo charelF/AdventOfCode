@@ -12,11 +12,11 @@ public class Main {
         String input = Files.readString(Path.of("src/main/resources", file));
 
         Day solution = switch (day) {
-            case 1 -> new Day01V2(input);
+            case 1 -> new Day01V2();
             default -> throw new IllegalArgumentException("no solution for day " + day);
         };
 
-        System.out.println("Part 1: " + solution.part1());
-        System.out.println("Part 2: " + solution.part2());
+        System.out.println("Part 1: " + solution.part1(input));
+        System.out.println("Part 2: " + solution.part2(input));
     }
 }

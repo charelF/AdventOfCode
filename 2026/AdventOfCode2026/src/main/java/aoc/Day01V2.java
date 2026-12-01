@@ -5,8 +5,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-public record Day01V2(String input) implements Day {
-    private List<Integer> byFrequency() {
+public record Day01V2() implements Day {
+    private static List<Integer> byFrequency(String input) {
         /*
         String[] arr = input.split("\n");
         String arrays are not useful here because they are a array of references
@@ -53,12 +53,12 @@ public record Day01V2(String input) implements Day {
         return numbers.stream().mapToLong(Integer::longValue).reduce(1, (a, b) -> a * b);
     }
 
-    public String part1() {
-        return String.valueOf(productOf(byFrequency().subList(0, 3)));
+    public String part1(String input) {
+        return String.valueOf(productOf(byFrequency(input).subList(0, 3)));
     }
 
-    public String part2() {
-        List<Integer> frequencies = byFrequency();
+    public String part2(String input) {
+        List<Integer> frequencies = byFrequency(input);
         return String.valueOf(productOf(frequencies.subList(frequencies.size() - 3, frequencies.size())));
     }
 }

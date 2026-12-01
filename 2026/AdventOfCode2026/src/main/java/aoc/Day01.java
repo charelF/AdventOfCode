@@ -2,9 +2,9 @@ package aoc;
 
 import java.util.*;
 
-public record Day01(String input) implements Day {
+public record Day01() implements Day {
 
-    private List<Map.Entry<String, Integer>> sortedEntries() {
+    private List<Map.Entry<String, Integer>> sortedEntries(String input) {
         String[] arr = input.split("\n");
 
         // System.out.println(Arrays.toString(arr));
@@ -23,8 +23,8 @@ public record Day01(String input) implements Day {
         return entries;
     }
 
-    public String part1() {
-        var entries = sortedEntries();
+    public String part1(String input) {
+        var entries = sortedEntries(input);
 
         long total = 1;
         for (int i = 0; i < 3; i++) {
@@ -34,8 +34,8 @@ public record Day01(String input) implements Day {
         return String.valueOf(total);
     }
 
-    public String part2() {
-        var entries = sortedEntries();
+    public String part2(String input) {
+        var entries = sortedEntries(input);
 
         long total = 1;
         for (int i = 0; i < 3; i++) {
