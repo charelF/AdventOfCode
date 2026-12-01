@@ -6,6 +6,23 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 public record Day01V2() implements Day {
+
+    /*
+    @Override just tells the compiler this is an override of a method of the interface in this case
+    Because otherwise if signature would differ due to a typo, there could be a subtle mistake where java thinks
+    its actually a new method, not an overwrite.
+     */
+    @Override
+    public String part1(String input) {
+        return String.valueOf(productOf(byFrequency(input).subList(0, 3)));
+    }
+
+    @Override
+    public String part2(String input) {
+        List<Integer> frequencies = byFrequency(input);
+        return String.valueOf(productOf(frequencies.subList(frequencies.size() - 3, frequencies.size())));
+    }
+
     private static List<Integer> byFrequency(String input) {
         /*
         String[] arr = input.split("\n");
@@ -51,14 +68,5 @@ public record Day01V2() implements Day {
      */
     private static long productOf(List<Integer> numbers) {
         return numbers.stream().mapToLong(Integer::longValue).reduce(1, (a, b) -> a * b);
-    }
-
-    public String part1(String input) {
-        return String.valueOf(productOf(byFrequency(input).subList(0, 3)));
-    }
-
-    public String part2(String input) {
-        List<Integer> frequencies = byFrequency(input);
-        return String.valueOf(productOf(frequencies.subList(frequencies.size() - 3, frequencies.size())));
     }
 }
