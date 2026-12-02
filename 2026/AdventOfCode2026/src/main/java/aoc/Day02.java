@@ -29,11 +29,15 @@ public record Day02() implements Day {
             };
         }
 
-        static final Comparator<Color> mostExpensive = (a, b) -> {
-            if (a == Color.RED) return -1;
-            if (b == Color.RED) return 1;
-            return b.ordinal() - a.ordinal();
-        };
+        /**
+         * The most expensive way to order them is by sorting the colors according to their distance to the RED
+         * This means, RED comes first (RED -> RED == 6 == max)
+         * Then comes VIOLET: (RED -> VIOLET == 5) and so forth
+         * <p>
+         * So if a = RED and b = VIOLET, then we do Integer.compare(RED->RED, RED->VIOLET) = compare(6, 5) = 1 because
+         * 6 > 5. And we invert that, so turns into - 1, so this means a before b so RED will come before VIOLET
+         */
+        static final Comparator<Color> mostExpensive = (a, b) -> -Integer.compare(RED.distanceTo(a), RED.distanceTo(b));
     }
 
     private static List<Color> toColors(String input) {
@@ -55,6 +59,10 @@ public record Day02() implements Day {
         return String.valueOf(computeTotalDistance(toColors(input)));
     }
 
+    /**
+     * To find the most expensive sequence, we just need to sort all colors in this order:
+     * RED -> VIOLET -> BLUE -> GREEN -> YELLOW -> ORANGE
+     */
     @Override
     public String part2(String input) {
         return String.valueOf(computeTotalDistance(
