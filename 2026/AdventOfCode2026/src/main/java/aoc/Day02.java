@@ -5,7 +5,9 @@ import java.util.List;
 
 public record Day02() implements Day {
 
-    public enum Color {
+    // The enum Color is private as its only used in Day02; for its members it means that whatever we put, public
+    // private or nothing, Day02 and only Day02 can always see it, so we just leave the visibility modifiers off
+    private enum Color {
         RED,
         ORANGE,
         YELLOW,
@@ -13,11 +15,11 @@ public record Day02() implements Day {
         BLUE,
         VIOLET;
 
-        private int distanceTo(Color next) {
+        int distanceTo(Color next) {
             return ((next.ordinal() - this.ordinal() + 5) % 6) + 1;
         }
 
-        private static Color of(char c) {
+        static Color of(char c) {
             return switch (c) {
                 case 'r' -> RED;
                 case 'o' -> ORANGE;
