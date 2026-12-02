@@ -62,6 +62,9 @@ public record Day02() implements Day {
     /**
      * To find the most expensive sequence, we just need to sort all colors in this order:
      * RED -> VIOLET -> BLUE -> GREEN -> YELLOW -> ORANGE
+     * Could be done in multiple ways
+     * - [x] custom comparator
+     * - [ ] adding a value to each enum entry like RED(6), VIOLET(5) or just reordering the enum to VIOLET ... RED
      */
     @Override
     public String part2(String input) {
