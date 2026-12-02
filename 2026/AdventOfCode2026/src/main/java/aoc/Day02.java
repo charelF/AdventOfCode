@@ -1,5 +1,6 @@
 package aoc;
 
+import java.util.Comparator;
 import java.util.List;
 
 public record Day02() implements Day {
@@ -27,28 +28,36 @@ public record Day02() implements Day {
                 default -> throw new IllegalArgumentException("Unknown color: " + c);
             };
         }
+
+        static final Comparator<Color> mostExpensive = (a, b) -> {
+            if (a == Color.RED) return -1;
+            if (b == Color.RED) return 1;
+            return b.ordinal() - a.ordinal();
+        };
     }
 
     private static List<Color> toColors(String input) {
         return input.chars().mapToObj(c -> Color.of((char) c)).toList();
     }
 
-    @Override
-    public String part1(String input) {
-        List<Color> colors = toColors(input);
-
+    private static int computeTotalDistance(List<Color> colors) {
         var current = Color.RED;
         int total = 0;
         for (Color next : colors) {
             total += current.distanceTo(next);
             current = next;
         }
+        return total;
+    }
 
-        return String.valueOf(total);
+    @Override
+    public String part1(String input) {
+        return String.valueOf(computeTotalDistance(toColors(input)));
     }
 
     @Override
     public String part2(String input) {
-        return "";
+        return String.valueOf(computeTotalDistance(
+                toColors(input).stream().sorted(Color.mostExpensive).toList()));
     }
 }
