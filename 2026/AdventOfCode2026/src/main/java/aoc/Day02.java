@@ -12,7 +12,7 @@ public record Day02() implements Day {
         BLUE,
         VIOLET;
 
-        private int stepsToNext(Color next) {
+        private int distanceTo(Color next) {
             return ((next.ordinal() - this.ordinal() + 5) % 6) + 1;
         }
 
@@ -30,20 +30,20 @@ public record Day02() implements Day {
     }
 
     private static List<Color> toColors(String input) {
-        return ('r' + input).chars().mapToObj(c -> Color.of((char) c)).toList();
+        return input.chars().mapToObj(c -> Color.of((char) c)).toList();
     }
 
     @Override
     public String part1(String input) {
         List<Color> colors = toColors(input);
-        int total = 0;
-        for (int i = 0; i + 1 < colors.size(); i += 1) {
-            System.out.println(
-                    colors.get(i).toString() + " -> " + colors.get(i + 1).toString());
-            System.out.println(colors.get(i).stepsToNext(colors.get(i + 1)));
 
-            total += colors.get(i).stepsToNext(colors.get(i + 1));
+        var current = Color.RED;
+        int total = 0;
+        for (Color next : colors) {
+            total += current.distanceTo(next);
+            current = next;
         }
+
         return String.valueOf(total);
     }
 
