@@ -14,6 +14,7 @@ public class Main {
         Day solution = switch (day) {
             case 1 -> new Day01V2();
             case 2 -> new Day02();
+            case 3 -> new Day03();
             default -> throw new IllegalArgumentException("no solution for day " + day);
         };
 
