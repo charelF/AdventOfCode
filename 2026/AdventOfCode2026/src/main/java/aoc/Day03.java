@@ -31,6 +31,27 @@ public final class Day03 implements Day {
 
     @Override
     public String part2(String input) {
-        return "";
+        char[][] M = process(input);
+        int n = M.length; // we can heavily rely on guarantee that the input is square
+
+        // Solution: same as part 1, except that we also add a rotation parameter, which walks back (testing right-wards
+        // rotation, mimicing the examples given).
+        int squares = 0;
+        for (int i = 0; i < n - 1; i++) {
+            for (int j = 0; j < n - 1; j++) {
+                for (int k = 1; k < n - i && k < n - j; k++) {
+                    for (int rot = 0; rot < k; rot++) {
+                        if (M[i][j + rot] == '#'
+                                && M[i + k - rot][j] == '#'
+                                && M[i + rot][j + k] == '#'
+                                && M[i + k][j + k - rot] == '#') {
+                            squares++;
+                        }
+                    }
+                }
+            }
+        }
+
+        return String.valueOf(squares);
     }
 }
