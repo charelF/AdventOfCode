@@ -19,7 +19,6 @@ public final class Day03 implements Day {
         for (int i = 0; i < n - 1; i++) {
             for (int j = 0; j < n - 1; j++) {
                 if (M[i][j] == '.') continue;
-
                 for (int k = 1; k < n - i && k < n - j; k++) {
                     if (M[i + k][j] == '#' && M[i][j + k] == '#' && M[i + k][j + k] == '#') squares++;
                 }
