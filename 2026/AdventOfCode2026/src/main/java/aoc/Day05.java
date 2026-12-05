@@ -110,9 +110,9 @@ public final class Day05 implements Day {
 
     @Override
     public String part1(String input) {
+        // java fucked up way to add a button to a list.
         var buttons = new ArrayList<>(Button.parse(input));
         buttons.add(new Button.Nothing());
-        // var buttons = Button.parse(input).add(new Button.Nothing());
 
         String state = "0";
 
@@ -126,13 +126,33 @@ public final class Day05 implements Day {
             }
         }
 
-        long total = results.stream().map(Long::parseLong).reduce(0L, (a,b) -> a + b);
-
+        long total = results.stream().map(Long::parseLong).reduce(0L, Long::sum);
         return String.valueOf(total);
     }
 
     @Override
     public String part2(String input) {
-        return "";
+        var buttons = Button.parse(input);
+
+        Set<String> states = new HashSet<>();
+        states.add("0");
+
+        while (true) {
+            Set<String> newStates = new HashSet<>(states);
+
+            for (String state: states) {
+                for (Button button : buttons) {
+                    var newState = button.apply(state);
+                    if (newState.length() <= 4) newStates.add(newState);
+                }
+            }
+
+            if (newStates.size() == states.size()) break;
+
+            states.addAll(newStates);
+        }
+
+        long total = states.stream().map(Long::parseLong).reduce(0L, Long::sum);
+        return String.valueOf(total);
     }
 }
