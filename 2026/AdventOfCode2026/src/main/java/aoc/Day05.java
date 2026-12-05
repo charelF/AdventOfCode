@@ -115,19 +115,17 @@ public final class Day05 implements Day {
         buttons.add(new Button.Nothing());
 
         String state = "0";
-
-        Set<String> results = new HashSet<>();
+        Set<String> states = new HashSet<>();
 
         for (Button a: buttons) {
             for (Button b: buttons) {
                 for (Button c: buttons) {
-                    results.add(c.apply(b.apply(a.apply(state))));
+                    states.add(c.apply(b.apply(a.apply(state))));
                 }
             }
         }
 
-        long total = results.stream().map(Long::parseLong).reduce(0L, Long::sum);
-        return String.valueOf(total);
+        return String.valueOf(states.stream().map(Long::parseLong).reduce(0L, Long::sum));
     }
 
     @Override
@@ -137,22 +135,25 @@ public final class Day05 implements Day {
         Set<String> states = new HashSet<>();
         states.add("0");
 
+        // Approach for P2:
+        // We just have a number of possible states in a set.
+        // Then we loop over the set, and try to apply each button to each state and produce a new set
+        // We repeat this until the new set is the same as the current set: Because then we know that no button
+        // presses result in a not-yet-seen state anymore.
+        // The problem is stateless: if we arrive at state S, it does not matter which buttons we pressed or not.
+
         while (true) {
             Set<String> newStates = new HashSet<>(states);
-
             for (String state: states) {
                 for (Button button : buttons) {
                     var newState = button.apply(state);
                     if (newState.length() <= 4) newStates.add(newState);
                 }
             }
-
             if (newStates.size() == states.size()) break;
-
             states.addAll(newStates);
         }
 
-        long total = states.stream().map(Long::parseLong).reduce(0L, Long::sum);
-        return String.valueOf(total);
+        return String.valueOf(states.stream().map(Long::parseLong).reduce(0L, Long::sum));
     }
 }
