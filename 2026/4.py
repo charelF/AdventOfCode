@@ -9,32 +9,13 @@ def find_candidates(subset: set[str], n: int):
         for o in options:
             yield("".join(o), "".join(islice(cycle(o), n)))
 
-    # initial_options = list(permutations(subset))
-    # initial_options = list(product(subset))
-
-    # first we return all the permutations: abc, acb, bca, ..
-    # for p in initial_options:
-    #     yield("".join(p), "".join(islice(cycle(p), n)))
-
-    # # then we start adding repetitions towards the end: abca, abcc, cbaa, ..., abcaa, ...
-    # for i in range(0, n - len(subset)):
-    #     addition_options = list(product(subset, repeat=i+1))
-    #     for io in initial_options:
-    #         for ao in addition_options:
-    #             c = io + ao
-    #             yield("".join(c), "".join(islice(cycle(c), n)))
-
-
-# print(list(find_candidates({"a", "b", "c"}, 4)))
-# exit()
-
 total = 0
 for l in lines:
     line = l.strip()
     unique = {c for c in line.replace("?", "")}
     print(f"line: {line}")
 
-    # to skip lines with only ??
+    # to skip lines with only question marks
     if not unique:
         total += 1
         continue
@@ -53,6 +34,71 @@ for l in lines:
             break
 
 
-print(total)
+print("part1 ", total)
 
-# 7721 too low
+code = "".join([l.strip() for l in lines])
+print(code)
+
+# lets build it iteratively
+
+# def match(c1, c2):
+#     for l1, l2 in zip(c1, c2):
+#         if l1 == l2 or l1 == "?" or l2 == "?":
+#             continue
+#         return False
+#     return True
+
+# def match(target, pattern):
+#     p = len(pattern)
+#     for i, l in enumerate(target):
+#         if l == "?": continue
+#         if l == pattern[i % p]: continue
+#         return False
+#     return True
+
+print(code)
+
+for p in range(1, len(code) + 1):
+    good = True
+    for i in range(p):
+        pattern_set = set(code[i::p]) - {"?"}
+        if len(pattern_set) <= 1:
+            continue
+        else:
+            good = False
+            break
+    if good:
+        print(p)
+    
+    
+print("e")
+    
+    
+    
+    # good = True  # life is good
+    
+    
+    
+    # wfor i, _ in enumerate(code):
+    #     if code[i%p]
+    #     if code[i] == "?": continue
+    #     if code[i] == code[i % p] or code[i % p] == "?":
+    #         continue
+    #     else:
+    #         good = False
+    # if good:
+    #     print(p)
+    #     break
+    
+    
+
+    # print("p ", p)
+    # for i in range(0, p):
+    #     print(code[i:p:p])
+    # for i in range(0, )
+
+    # print(p)
+    # print(code[0::p])
+
+
+
