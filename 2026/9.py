@@ -1,4 +1,5 @@
 import numpy as np
+import sys
 
 # functions
 
@@ -104,6 +105,13 @@ def solve(i, j):
 
     for candidate in get_possibilities(i,j):
         arr[i,j] = candidate
+
+        # only the last tile allows to close the loop
+        if is_in_closed_loop(i,j) and np.any(arr == 0):
+            # this candidate closes a loop, and is not the last tile. we reset it, and continue with next one
+            arr[i,j] = 0
+            continue
+
         if solve(*next_coord(i,j)):
             return True
 
@@ -163,7 +171,7 @@ def is_in_closed_loop(i,j):
 
 # code
 
-lines = open("9t").readlines()
+lines = open("9").readlines()
 arr = np.zeros((len(lines), len(lines[0])-1))
 for i, line in enumerate(lines):
     for j, c in enumerate(line.strip()):
@@ -177,6 +185,8 @@ for i, line in enumerate(lines):
 
 arr = np.pad(arr, 1, constant_values=1)
 m, n = arr.shape
+
+sys.setrecursionlimit(m * n + 100)
 
 while True:
     anyset = False
