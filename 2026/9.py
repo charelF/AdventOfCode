@@ -18,9 +18,6 @@ arr = np.pad(arr, 1, constant_values=1)
 
 m, n = arr.shape
 
-
-
-
 def get_possibilities(arr, i, j):
     if arr[i, j] != 0: return
 
@@ -96,18 +93,11 @@ while True:
 
     if not anyset: break
 
-
-
-# now delete the border again:
-arr = arr[1:-1, 1:-1]
-
-print(arr)
-
 total = 0
 m, n = arr.shape
 
-for i in range(m):
-    for j in range(n):
+for i in range(1, m-1):
+    for j in range(1, n-1):
         if arr[i,j] == 2:
             base = 2
         elif arr[i,j] == 3:
@@ -123,12 +113,17 @@ for i in range(m):
         else:
             continue
 
-        pos_factor = 1 + i + (j * 1000)
+        pos_factor = 1 + (i-1) + ((j-1) * 1000)
         total += base * pos_factor
 
 print("p1 ", total)
 
 # backtrack for part 2
+# same problem as sudoku: there is a single solution, we need to find it. try things along the way, backtrack if not possible
+# we can start with the output of part .
+
+
+
 
 
 
