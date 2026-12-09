@@ -111,6 +111,56 @@ def solve(i, j):
         arr[i,j] = 0
     return False
 
+# returns neighbours of arr[i,j]
+def get_neighbours(i,j):
+    if arr[i,j] == 1 or arr[i,j] == 0:
+        return
+    elif arr[i,j] == 2:
+        yield (i-1, j)
+        yield (i+1, j)
+    elif arr[i,j] == 3:
+        yield (i, j-1)
+        yield (i, j+1)
+    elif arr[i,j] == 4:
+        yield (i+1, j)
+        yield (i, j+1)
+    elif arr[i,j] == 5:
+        yield (i+1, j)
+        yield (i, j-1)
+    elif arr[i,j] == 6:
+        yield (i-1, j)
+        yield (i, j+1)
+    elif arr[i,j] == 7:
+        yield (i-1, j)
+        yield (i, j-1)
+
+
+# follows path starting at i,j. returns True if arr[i,j] is part of a closed loop, otherwise returns False
+def is_in_closed_loop(i,j):
+    if arr[i,j] == 1 or arr[i,j] == 0:
+        return False
+
+    curr = (i,j)
+    known = set()
+    while True:
+        known.add(curr)
+        nbs = set(get_neighbours(*curr))
+
+        # if any neighbour is a end # or unknown . we are not in a loop
+        if any(arr[nb] == 0 or arr[nb] == 1 for nb in nbs):
+            return False
+
+        # see if there are any unknown neighbours
+        nbs -= known
+
+        # if no unknown neighbours, we are in a loop
+        if not nbs:
+            return True
+
+        # else, we check the next neighbour, which is just any neighbour. pop works fine, as we throw away this nbs in the next iteration anyway
+        curr = nbs.pop()
+
+
 # code
 
 lines = open("9t").readlines()
