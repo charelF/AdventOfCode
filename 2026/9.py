@@ -87,6 +87,8 @@ def get_cost():
             pos_factor = 1 + (i-1) + ((j-1) * 1000)
             yield base * pos_factor
 
+# TODO: this could be optimised to not just give the next tile, but instead sort the tiles by 
+# number of possibilities that they allow, we try those first that allow least of them
 def next_coord(i,j):
     if j < n-2:
         return i,(j+1)
