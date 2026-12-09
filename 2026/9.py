@@ -18,90 +18,81 @@ arr = np.pad(arr, 1, constant_values=1)
 
 m, n = arr.shape
 
+
+
+
+def get_possibilities(arr, i, j):
+    if arr[i, j] != 0: return
+
+    t = arr[i-1, j]
+    l = arr[i, j-1]
+    b = arr[i+1, j]
+    r = arr[i, j+1]
+
+    top_allows_connection = t == 0 or t in (2, 4, 5)
+    top_allows_no_connection = t == 0 or t in (1, 3, 6, 7)
+
+    left_allows_connection = l == 0 or l in (3, 4, 6)
+    left_allows_no_connection = l == 0 or l in (1, 2, 5, 7)
+
+    bottom_allows_connection = b == 0 or b in (2, 6, 7)
+    bottom_allows_no_connection = b == 0 or b in (1, 3, 4, 5)
+
+    right_allows_connection = r == 0 or r in (3, 5, 7)
+    right_allows_no_connection = r == 0 or r in (1, 2, 4, 6)
+
+    if (
+        top_allows_connection
+        and bottom_allows_connection
+        and left_allows_no_connection
+        and right_allows_no_connection
+    ): yield 2
+
+    if (
+        left_allows_connection
+        and right_allows_connection
+        and top_allows_no_connection
+        and bottom_allows_no_connection
+    ): yield 3
+
+    if (
+        bottom_allows_connection
+        and right_allows_connection
+        and top_allows_no_connection
+        and left_allows_no_connection
+    ): yield 4
+
+    if (
+        bottom_allows_connection
+        and left_allows_connection
+        and top_allows_no_connection
+        and right_allows_no_connection
+    ): yield 5
+
+    if (
+        top_allows_connection
+        and right_allows_connection
+        and bottom_allows_no_connection
+        and left_allows_no_connection
+    ): yield 6
+
+    if (
+        top_allows_connection
+        and left_allows_connection
+        and bottom_allows_no_connection
+        and right_allows_no_connection
+    ): yield 7
+
+
+
 while True:
     anyset = False
     for i in range(1, m-1):
         for j in range(1, n-1):
-            if arr[i, j] != 0:
-                continue
-
-            # nbs = arr[i-1:i+2, j-1:j+2]
-            t = arr[i-1, j]
-            l = arr[i, j-1]
-            b = arr[i+1, j]
-            r = arr[i, j+1]
-
-            if (t == 0 and b == 0 and l == 0) or (t == 0 and b == 0 and r == 0) or (l == 0 and r == 0 and b == 0) or (l == 0 and r == 0 and t == 0):
-                # too many unknowns
-                continue
-
-            # check if top is unconnectable
-            if t == 1 or t == 3 or t == 6 or t == 7:
-                # check which other side is unconnectable
-                if l == 1 or l == 2 or l == 5 or l == 7:
-                    arr[i,j] = 4
-                    anyset = True
-                    continue
-                elif b == 1 or b == 3 or b == 4 or b == 5:
-                    arr[i,j] = 3
-                    anyset = True
-                    continue
-                elif r == 1 or r == 2 or r == 4 or r == 6:
-                    arr[i,j] = 5
-                    anyset = True
-                    continue
-
-            # check if bottom is unconnectable
-            elif b == 1 or b == 3 or b == 4 or b == 5:
-                # check which other side is unconnectable
-                if l == 1 or l == 2 or l == 5 or l == 7:
-                    arr[i,j] = 6
-                    anyset = True
-                    continue
-                elif r == 1 or r == 2 or r == 4 or r == 6:
-                    arr[i,j] = 7
-                    anyset = True
-                    continue
-
-            # left and right must both be unconnectable
-            elif (l == 1 or l == 2 or l == 5 or l == 7) and (r == 1 or r == 2 or r == 4 or r == 6):
-                arr[i,j] = 2
+            possibilities = list(get_possibilities(arr, i, j))
+            if len(possibilities) == 1:
+                arr[i,j] = possibilities[0]
                 anyset = True
-                continue
-
-            # check if top is connectable
-            if t == 2 or t == 4 or t == 5:
-                # check which other side is connectable
-                if l == 3 or l == 4 or l == 6:
-                    arr[i,j] = 7
-                    anyset = True
-                    continue
-                elif b == 2 or b == 6 or b == 7:
-                    arr[i,j] = 2
-                    anyset = True
-                    continue
-                elif r == 3 or r == 5 or r == 7:
-                    arr[i,j] = 6
-                    anyset = True
-                    continue
-
-            # check if bottom is connectable
-            elif b == 2 or b == 6 or b == 7:
-                # check which other side is connectable
-                if l == 3 or l == 4 or l == 6:
-                    arr[i,j] = 5
-                    anyset = True
-                    continue
-                elif r == 3 or r == 5 or r == 7:
-                    arr[i,j] = 4
-                    anyset = True
-                    continue
-
-            # left and right must both be connectable
-            elif (l == 3 or l == 4 or l == 6) and (r == 3 or r == 5 or r == 7):
-                arr[i,j] = 3
-                anyset = True
-                continue
 
     if not anyset: break
 
@@ -135,4 +126,10 @@ for i in range(m):
         pos_factor = 1 + i + (j * 1000)
         total += base * pos_factor
 
-print(total)
+print("p1 ", total)
+
+# backtrack for part 2
+
+
+
+
