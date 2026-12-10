@@ -1,6 +1,7 @@
 import numpy as np
+from collections import deque
 
-input = open("10t").read()
+input = open("10").read()
 regions = input.split("\n\n")
 
 def product(iterable, start=1):
@@ -52,3 +53,43 @@ def solve_bfs(level):
 
 
 print("part 1 ", product(sum(solve_bfs(level) for level in get_levels(region)) for region in regions))
+
+
+# part 2
+
+def solve_bfs_multiple(levels):
+    start = tuple(tuple(map(int, np.argwhere(level == 3)[0])) for level in levels)
+    end = tuple(tuple(map(int, np.argwhere(level == 2)[0])) for level in levels)
+    visited = {start}
+
+    # in the queue we store the coordinates and steps required to reach it
+    queue = deque([(start, 0)])
+    last_step = -1
+    while queue:
+        # bfs: remove first. dfs: remove last. we want bfs because we are looking for shortest path
+        indices, steps = queue.popleft()
+
+        if steps > last_step:
+            last_step = steps
+            print(f"  depth {steps} | queue: {len(queue)} | visited: {len(visited)}")
+
+        if indices == end: return steps  # we are done when they are all at the end
+        for ia, ja in [(1,0), (-1, 0), (0, 1), (0, -1)]:
+            versions_of_nb = [(i+ia, j+ja) for i,j in indices]  # the same nb addition in all levels
+            
+            # wall check: in this version, if a robot runs into a wall, we cant discard the neighbour
+            # but instead we have to just keep the robot that ran into the wall at its position and the others move
+            for idx in range(len(levels)):
+                vi, vj = versions_of_nb[idx]
+                if levels[idx][vi, vj] == 0:
+                    # we keep the robot at its spot by subtracting the previously added ia and ij
+                    versions_of_nb[idx] = (vi-ia, vj-ja)
+
+            vs = tuple(versions_of_nb)
+            if vs in visited: continue # only if we visited this exact setup we continue
+            visited.add(vs)
+            queue.append((vs, steps + 1))
+
+# print(solve_bfs_multiple(list(get_levels(regions[1]))))
+
+print("part 2 ", product(solve_bfs_multiple(list(get_levels(region))) for region in regions))
