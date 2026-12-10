@@ -1,6 +1,6 @@
 import numpy as np
 
-input = open("10").read()
+input = open("10t").read()
 regions = input.split("\n\n")
 
 def product(iterable, start=1):
@@ -21,7 +21,6 @@ def get_levels(region):
             elif c == "@": 
                 maze[i,j] = 3
                 mazecount += 1
-
     walls = mazecount + 1
     maze_width = (cols - walls) // mazecount
 
@@ -38,7 +37,9 @@ def solve_bfs(level):
     start = tuple(np.argwhere(level == 3)[0])
     end = tuple(np.argwhere(level == 2)[0])
     visited = {start}
-    queue = [(start, 0)] # 0 steps required to reach start
+
+    # in the queue we store the coordinates and steps required to reach it
+    queue = [(start, 0)]
     while queue:
         # bfs: remove first. dfs: remove last. we want bfs because we are looking for shortest path
         (i,j), steps = queue.pop(0)
@@ -50,4 +51,4 @@ def solve_bfs(level):
             queue.append((nb, steps + 1))
 
 
-print(product(sum(solve_bfs(level) for level in get_levels(region)) for region in regions))
+print("part 1 ", product(sum(solve_bfs(level) for level in get_levels(region)) for region in regions))
