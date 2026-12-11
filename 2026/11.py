@@ -1,4 +1,4 @@
-lines = open("11t").read().split("\n")
+lines = open("11").read().split("\n")
 
 # part 1
 acc = 2026
@@ -32,22 +32,74 @@ def simplify(line):
 print([simplify(line) for line in lines])
 
 def revert_exec(line, ranges):
-    # simple case: a = b + c
-    if "if" not in line:
+    if "if" not in line:   # simple case: a = b + c
         # we have acc = prev + constant -> we revert: prev = acc - constant
         _, _, acc, _, constant, = line.split(" ")
-        accsign = -1 if acc == "-acc" else 1
         c = int(constant)
-        if accsign == 1:
-            for low, high in ranges:
-                yield (low - c, high - c)
-        else:
-            # if we actually had: acc = -prev + constant -> we revert to: -prev = acc - constant <=> prev = constant - acc
-            # and that also requires flipping the range since the signs of a and b change
-            for low, high in ranges:
-                yield (c - high, c - low)
+        sign = -1 if acc == "-acc" else 1
+        for low, high in ranges:
+            a, b = sign * (low - c), sign * (high - c)
+            newlow, newhigh = min(a, b), max(a, b)
+            # if accsign = -1, then the low and high are inverted, so its simplest to just "sort"/minmax the new range to guarantee order
+            yield (newlow, newhigh)
 
-    # hard case: a = b + c if x
+    else:  # hard case: a = b + c if acc [<>] x
+        _, _, acc, _, constant1, _, _, comp, constant2 = line.split(" ")
+        c1, c2 = int(constant1), int(constant2)
+        sign = -1 if acc == "-acc" else 1
+        for low, high in ranges:
+            # assuming the condition triggered
+            a, b = sign * (low - c1), sign * (high - c1)
+            newlow, newhigh = min(a, b), max(a, b)
+
+            if comp == ">":
+                newlow = max(newlow, c2 + 1)
+            else:
+                newhigh = min(newhigh, c2 - 1)
+
+            if newlow <= newhigh: yield (newlow, newhigh)
+
+            # assuming the condition did not trigger
+            # then also we dont need to compute newlogh and newhigh because the condition did not trigger, instead we just did "else acc"
+            if comp == ">":
+                high = min(high, c2)
+            else:
+                low = max(low, c2)
+
+            if low <= high: yield (low, high)
+
+def merge(ranges):
+    sorted_ranges = sorted(ranges, key=lambda r: r[0])
+    if not sorted_ranges: return
+    prevlow, prevhigh = sorted_ranges[0]
+    for low, high in sorted_ranges:
+        if low > prevhigh + 1:
+            # we cant merge this, so we publish it now and reset
+            yield prevlow, prevhigh
+            prevlow, prevhigh = low, high
+        else:
+            # we can merge them
+            prevhigh = max(high, prevhigh)
+    # yield the remainder
+    yield prevlow, prevhigh
+
+
+
+
+simplified = [simplify(line) for line in lines]
+rev = list(reversed(simplified))
+ranges = ((2026, 2026),)
+for line in rev: ranges = merge(revert_exec(line, ranges))
+print(sum(high - low + 1 for low, high in ranges))
+
+
+
+
+
+
+
+        
+
 
 
 
