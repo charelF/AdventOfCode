@@ -1,4 +1,4 @@
-lines = open("11").read().split("\n")
+lines = open("11t").read().split("\n")
 acc = 2026
 for line in lines: exec(line + " else acc" if "if" in line else line)
 print(acc)
@@ -7,8 +7,6 @@ print(acc)
 [exec(line + " else acc" if "if" in line else line) for line in ["acc = 2026"] + open("11").read().split("\n") + ["print(acc)"]]
 
 # part 2
-
-lines = open("11").read().split("\n")
 
 # lets think how to invert
 # x = y - 10 --> x + 10 = y --> y = x + 10
@@ -46,8 +44,27 @@ def simplify(line):
     if "acc" not in a: line = " ".join([newacc, equals, b, plus, a, *rest])
     return line
 
-lines = [simplify(line) for line in lines]
+print([simplify(line) for line in lines])
 
-# def revert(line, ranges):
-#     if "if" not in line:
-#         new_acc, 
+def revert_exec(line, ranges):
+    # simple case: a = b + c
+    if "if" not in line:
+        # we have acc = prev + constant -> we revert: prev = acc - constant
+        _, _, acc, _, constant, = line.split(" ")
+        accsign = -1 if acc == "-acc" else 1
+        c = int(constant)
+        if accsign == 1:
+            for low, high in ranges:
+                yield (low - c, high - c)
+        else:
+            # if we actually had: acc = -prev + constant -> we revert to: -prev = acc - constant <=> prev = constant - acc
+            # and that also requires flipping the range since the signs of a and b change
+            for low, high in ranges:
+                yield (c - high, c - low)
+
+    # hard case: a = b + c if x
+
+
+
+
+
