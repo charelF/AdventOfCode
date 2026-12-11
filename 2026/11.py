@@ -1,5 +1,4 @@
-lines = open("11").readlines()
+lines = open("11").read().split("\n")
 acc = 2026
-for line in lines:
-    exec(line.strip() + " else acc" if "if" in line else line.strip())
+for line in lines: exec(line + " else acc" if "if" in line else line)
 print(acc)
