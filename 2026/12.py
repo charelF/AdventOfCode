@@ -1,5 +1,6 @@
 input = open("12t").read()
 from collections import deque
+import numpy as np
 
 rooms = input.split("\n\n\n")
 rec = {}
@@ -11,6 +12,7 @@ for room in rooms:
     mun[name] = m
 
 def solve_room_bfs(room, start, end):
+    if start == end: return 0
     m = len(room)
     n = len(room[0])
     # because each step is same weight, bfs == dijkstra
@@ -34,22 +36,26 @@ def solve_room_bfs(room, start, end):
 
 
 # transforms mundane room to distance matrix
-def mun2dist(mun):
-    dist = {}
+def mun2matrix(mun):
+    # dist matrix is as follows: N E S W
+    dist = np.zeros((4,4))
     room = mun.split("\n")
     m = len(room)
     n = len(room[0])
-    doors = {(m//2, 0), (m//2, n-1), (0, n//2), (m-1, n//2)}
+    #        north      east         south        west
+    doors = [(0, n//2), (m//2, n-1), (m-1, n//2), (m//2, 0)]
     # in this puzzel, in all inputs, conveniently, all doors are always in the middle of each side
-    for start in doors:
-        for end in doors - {start}:
-            dist[(start, end)] = solve_room_bfs(room, start, end)
+    for i, start in enumerate(doors):
+        for j, end in enumerate(doors):
+            dist[i,j] = solve_room_bfs(room, start, end)
     return dist
+
+N, E, S, W = range(4)
 
 
 print(rec)
 
 print(mun)
 
+print(mun2matrix(mun["T"]))
 
-print(mun2dist(mun["T"]))
