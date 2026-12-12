@@ -1,4 +1,5 @@
 input = open("12t").read()
+from collections import deque
 
 rooms = input.split("\n\n\n")
 rec = {}
@@ -9,9 +10,45 @@ for room in rooms:
     rec[name] = r
     mun[name] = m
 
+def solve_room_bfs(room, start, end):
+    m = len(room)
+    n = len(room[0])
+    # because each step is same weight, bfs == dijkstra
+    # for bfs, we just use a FIFO queue and visited set
+    queue = deque([(start, 0)])
+    visited = {start}
+    while queue:
+        coords, steps = queue.popleft()
+        if coords == end: return steps
+        nbs = [(coords[0] + a[0], coords[1] + a[1]) for a in [(1,0), (-1, 0), (0, 1), (0, -1)]]
+        # skip nbs which were already seen, leave the room, or run into walls
+        for nb in nbs:
+            i,j = nb
+            if nb in visited: continue
+            if i < 0 or j < 0 or i >= n or j >= m: continue
+            if room[i][j] == "#": continue
+
+            visited.add(nb)
+            queue.append((nb, steps + 1))
+
+
+# transforms mundane room to distance matrix
+def mun2dist(mun):
+    dist = {}
+    room = mun.split("\n")
+    m = len(room)
+    n = len(room[0])
+    doors = {(m//2, 0), (m//2, n), (0, n//2), (m, n//2)}
+    # in this puzzel, in all inputs, conveniently, all doors are always in the middle of each side
+    for start in doors:
+        for end in doors - {start}:
+            dist[(start, end)] = solve_room_bfs(room, start, end)
+    return dist
+
 
 print(rec)
 
 print(mun)
 
 
+print(mun2dist(mun["T"]))
