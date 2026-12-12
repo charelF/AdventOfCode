@@ -25,11 +25,12 @@ def solve_room_bfs(room, start, end):
         for nb in nbs:
             i,j = nb
             if nb in visited: continue
-            if i < 0 or j < 0 or i >= n or j >= m: continue
+            if i < 0 or j < 0 or i >= m or j >= n: continue
             if room[i][j] == "#": continue
 
             visited.add(nb)
             queue.append((nb, steps + 1))
+    return -1
 
 
 # transforms mundane room to distance matrix
@@ -38,7 +39,7 @@ def mun2dist(mun):
     room = mun.split("\n")
     m = len(room)
     n = len(room[0])
-    doors = {(m//2, 0), (m//2, n), (0, n//2), (m, n//2)}
+    doors = {(m//2, 0), (m//2, n-1), (0, n//2), (m-1, n//2)}
     # in this puzzel, in all inputs, conveniently, all doors are always in the middle of each side
     for start in doors:
         for end in doors - {start}:
