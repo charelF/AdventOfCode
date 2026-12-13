@@ -21,8 +21,6 @@ opposite = {
     W: E
 }
 
-INFINITY = 1000000000000000000000
-
 def solve_mun_room_bfs(room, start, end):
     if start == end: return 0
     m = len(room)
@@ -43,7 +41,7 @@ def solve_mun_room_bfs(room, start, end):
             if room[i][j] == "#": continue
             visited.add(nb)
             queue.append((nb, steps + 1))
-    return INFINITY
+    return np.inf
 
 # transforms mundane room to distance matrix
 @cache
@@ -74,9 +72,18 @@ def solve_rec_room_dijkstra(room, start, end):
     # also the state is more complicated, now we also need to remember which side we entered from each node
     queue = []
     heapq.heappush(queue, (0, start))
-    visited = {start}
+    # with dijkstra, there may multiple paths to a node, and we want the shortest one
+    # we know that the priority queue always returns the currently cheapest route
+    # so once we pop a route to state X, then only we should mark it as visited
+    # in BFS, we mark the route to X as visited on insertion
+    # but in dijkstra it would be wrong, because this could prevent re-visiting a shorter route to this state
+    # its possible to rewrite dijkstra to insert on discovery, but then we need to also insert the cost, so we can overwrite if we find a cheaper route
+    visited = set()
     while queue:
         steps, state = heapq.heappop(queue)
+        # so we can skip here, because we already discovered a shorter route to this state
+        if state in visited: continue
+        visited.add(state)
         if state == end: return steps
         (i, j), side = state
         room_name = room[i][j]
@@ -88,10 +95,10 @@ def solve_rec_room_dijkstra(room, start, end):
         # first, we simulate the 3 other doors in this room
         for other_side in {N, E, S, W} - {side}:
             nb_state = ((i, j), other_side)
-            if nb_state in visited: continue
-            visited.add(nb_state)
             cost = mun_dist_matrix[side, other_side] # in this case, we compute the cost with the distance matrix
-            heapq.heappush(queue, (steps + cost, nb_state))
+            if cost == np.inf: continue  # no route possible
+            if nb_state not in visited:
+                heapq.heappush(queue, (steps + cost, nb_state))
 
         # the 4th neighbour is the door of the neighbouring block that is next to this door, exactly 1 step away
         # we find it by using the door side (N, E, S, W) to infer which side we step. E.g. if we are east door, we step to i+0, j+1
@@ -100,10 +107,9 @@ def solve_rec_room_dijkstra(room, start, end):
         # then the neighbours state is that block, but opposite site since we enter there
         nb_state = ((ni, nj), opposite[side])
         if 0 <= ni < m and 0 <= nj < n and nb_state not in visited:
-            visited.add(nb_state)
             heapq.heappush(queue, (steps + 1, nb_state))
 
-    return -1
+    return np.inf
 
 # transforms a recursive room into mundane rooms
 # a recursive room has 5 (D) entrances per side, the 5x5 mundane room too. We return a 20x20 (4Dx4D) distance matrix between each door
