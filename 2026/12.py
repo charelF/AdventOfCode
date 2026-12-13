@@ -183,19 +183,19 @@ print(rec2matrix(R["T"]))
 # actually, there is a simplification:
 # only the middle doors seem to be lead to paths, even for recursive rooms
 
-RD = {}
-for (k,v) in R.items():
-    RD[k] = rec2matrix(v)
-    print(RD[k])
-    plt.matshow(RD[k])
-    ax = plt.gca()
-    side_length = len(v.splitlines())
-    middle = [i * side_length + side_length // 2 for i in range(4)]
-    labels = [f"{side}-center ({index})" for side, index in zip("NESW", middle)]
-    ax.set_xticks(middle, labels)
-    ax.set_yticks(middle, labels)
-    ax.set_title(f"Room {k}")
-plt.show()
+# RD = {}
+# for (k,v) in R.items():
+#     RD[k] = rec2matrix(v)
+#     print(RD[k])
+#     plt.matshow(RD[k])
+#     ax = plt.gca()
+#     side_length = len(v.splitlines())
+#     middle = [i * side_length + side_length // 2 for i in range(4)]
+#     labels = [f"{side}-center ({index})" for side, index in zip("NESW", middle)]
+#     ax.set_xticks(middle, labels)
+#     ax.set_yticks(middle, labels)
+#     ax.set_title(f"Room {k}")
+# plt.show()
 
 # this allows to simplify rec2matrix from before. in some ways it becomes similar now to mun 2 matrix
 def rec2matrix_simplified(rec, child_distances=None):
@@ -236,6 +236,6 @@ after_7 = {name: rec2matrix_simplified(room, after_6) for name, room in R.items(
 after_8 = {name: rec2matrix_simplified(room, after_7) for name, room in R.items()}
 
 # finally, 8 recursions applied to door T, we compute the path from west to east
-print(after_8["T"][W, E])
+print(int(after_8["T"][W, E]))
 
 
