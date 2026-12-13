@@ -1,6 +1,6 @@
 import re
 
-input = open("7").read()
+input = open("7t").read()
 
 def compute_is_from(a, c1, c2): 
     return (a[0] + c1, a[1] + c2)
@@ -32,12 +32,13 @@ def find(x):
 def solve(x):
     done = {}
     def resolve(x):
+        print(done)
         if x not in done:
             value = find(x)
             done[x] = value(resolve) if callable(value) else value
         return done[x]
     return resolve(x)
 
-print(solve("X"))
+print(solve("SHOVEL"))
 
 
