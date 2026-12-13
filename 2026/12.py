@@ -194,7 +194,22 @@ for (k,v) in R.items():
     ax.set_title(f"Room {k}")
 plt.show()
 
-# this allows to solve the next layer with the existing function rec2matrix
+# this allows to simplify rec2matrix from before. in some ways it becomes similar now to mun 2 matrix
+def rec2matrix_simplified(rec):
+    room = rec.split("\n")
+    m = len(room)
+    n = len(room[0])
+    # we know we only need the doors in the middle
+    # so the distance matrix is simple N E S W again
+    doors = [(0, n//2), (m//2, n-1), (m-1, n//2), (m//2, 0)]
+    dist = np.zeros((4, 4))
+    for i, entrance in enumerate(doors):
+        for j, exit in enumerate(doors):
+            dist[i,j] = solve_rec_room_dijkstra(room, entrance, exit)
+    return dist
+
+# honestly i dont like this fucking puzzle, if you would know this stupid shit that only middle doors exist
+# then i could have just taken a simpler appraoch form the beginning! fuck puzzles like this
 
 
 
