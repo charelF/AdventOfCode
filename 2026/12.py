@@ -3,6 +3,7 @@ from collections import deque
 import heapq
 import numpy as np
 from functools import cache
+import matplotlib.pyplot as plt
 
 rooms = input.split("\n\n\n")
 R = {}
@@ -134,3 +135,67 @@ def rec2matrix(rec):
 
 print(mun2matrix(M["T"]))
 print(rec2matrix(R["T"]))
+
+# so now we have solved this: we can find here the shortest path between any door and any other door for this 5x5 example
+
+# 92tt9
+# 2929t
+# TTt2T
+# ttt29
+# 99t9t
+
+# next, we need to solve it here: 
+
+# 9222992299t9tt9t9tt992229
+# ttt9t222t29t2tt9t2ttttt9t
+# t2ttt222t2t9t9tt9t9tt2ttt
+# t9t299t222tt22ttt22tt9t29
+# 9tt9t292299tt299tt299tt9t
+# 92299922299229992229t9tt9
+# 222t2ttt9t222t2ttt9t9t2tt
+# 222t2t2ttt222t2t2tttt9t9t
+# 9t222t9t299t222t9t29tt22t
+# 292299tt9t292299tt9t9tt29
+#
+# 92tt9 92tt9 t9tt992299 92tt9
+# 2929t 2929t 9t2tt222t2 2929t
+# TTt2T TTt2T t9t9t222t2 TTt2T
+# ttt29 ttt29 tt22t9t222 ttt29
+# 99t9t 99t9t 9tt2929229 99t9t
+#
+# t9tt9t9tt9t9tt99229992229
+# 9t2tt9t2tt9t2tt222t2ttt9t
+# t9t9tt9t9tt9t9t222t2t2ttt
+# tt22ttt22ttt22t9t222t9t29
+# 9tt299tt299tt29292299tt9t
+# 9222992229t9tt992229t9tt9
+# ttt9tttt9t9t2ttttt9t9t2tt
+# t2tttt2tttt9t9tt2tttt9t9t
+# t9t29t9t29tt22tt9t29tt22t
+# 9tt9t9tt9t9tt299tt9t9tt29
+
+# The final large matrix is made up of multiple tousands of instances of the same building blocks
+# And for each building block, we know know what are the possible ways through it, and for each, how much they cost
+
+# actually, there is a simplification:
+# only the middle doors seem to be lead to paths, even for recursive rooms
+
+RD = {}
+for (k,v) in R.items():
+    RD[k] = rec2matrix(v)
+    print(RD[k])
+    plt.matshow(RD[k])
+    ax = plt.gca()
+    side_length = len(v.splitlines())
+    middle = [i * side_length + side_length // 2 for i in range(4)]
+    labels = [f"{side}-center ({index})" for side, index in zip("NESW", middle)]
+    ax.set_xticks(middle, labels)
+    ax.set_yticks(middle, labels)
+    ax.set_title(f"Room {k}")
+plt.show()
+
+# this allows to solve the next layer with the existing function rec2matrix
+
+
+
+
