@@ -63,9 +63,6 @@ def mun2matrix(mun):
 def solve_rec_room_dijkstra(room, start, end):
     # start and end are state tuple, first el = coord, second el = where from
     if start == end: return 0
-    if start[0] == end[0]:
-        # same door, but differt entrances: this same construction is lower down redone and explaine in more detail
-        return mun2matrix(M[room[start[0], start[0]]])[start[1], end[1]]
 
     m = len(room)
     n = len(room[0])
@@ -75,8 +72,9 @@ def solve_rec_room_dijkstra(room, start, end):
     heapq.heappush(queue, (0, start))
     visited = {start}
     while queue:
-        (enter_side_current, coords), steps = heapq.heappop(queue)
+        steps, (coords, enter_side_current) = heapq.heappop(queue)
         if coords == end: return steps
+        room_name = room[coords[0]][coords[1]]
         nbs = [(coords[0] + a[0], coords[1] + a[1]) for a in [(-1,0), (0, 1), (1, 0), (0, -1)]]
         # skip nbs which were already seen, leave the room, or run into walls
         for (i, j), exit_side_current in zip(nbs, [N, E, S, W]):
@@ -86,10 +84,9 @@ def solve_rec_room_dijkstra(room, start, end):
             if i < 0 or j < 0 or i >= m or j >= n: continue
             visited.add(nb_state)
             # main novelty: the step function now uses the mundane representations distance matrix
-            room_name = room[i,j]
             mun_dist_matrix = mun2matrix(M[room_name])
             cost = mun_dist_matrix[enter_side_current, exit_side_current]
-            queue.append((nb_state, steps + cost))
+            heapq.heappush(queue, (steps + cost, nb_state))
 
     return -1
 
@@ -129,9 +126,6 @@ def rec2matrix(rec):
             dist[i,j] = solve_rec_room_dijkstra(room, entrance, exit)
     return dist
     
-
-
-
 
 print(mun2matrix(M["T"]))
 print(rec2matrix(R["T"]))
