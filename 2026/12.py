@@ -63,7 +63,9 @@ def mun2matrix(mun):
 
 
 def solve_rec_room_dijkstra(room, start, end):
-    # start and end are state tuple, first el = coord, second el = where from
+    # in this case, the state is a door
+    # a door is represented by the owning block coords (i,j) and side where it sits on this block (side)
+    # so the state is (i, j), door = state
     if start == end: return 0
 
     m = len(room)
@@ -76,20 +78,30 @@ def solve_rec_room_dijkstra(room, start, end):
     while queue:
         steps, state = heapq.heappop(queue)
         if state == end: return steps
-        coords, enter_side_current = state
-        room_name = room[coords[0]][coords[1]]
-        nbs = [(coords[0] + a[0], coords[1] + a[1]) for a in [(-1,0), (0, 1), (1, 0), (0, -1)]]
-        # skip nbs which were already seen, leave the room, or run into walls
-        for (i, j), exit_side_current in zip(nbs, [N, E, S, W]):
-            enter_side_neighbour = opposite[exit_side_current]
-            nb_state = ((i, j), enter_side_neighbour)
+        (i, j), side = state
+        room_name = room[i][j]
+        mun_dist_matrix = mun2matrix(M[room_name])
+
+        # for each state, we have 4 neighbours:
+        # the 3 (other) doors of the room we are in, and the 1 door of the room that may be connected to this door
+        
+        # first, we simulate the 3 other doors in this room
+        for other_side in {N, E, S, W} - {side}:
+            nb_state = ((i, j), other_side)
             if nb_state in visited: continue
-            if i < 0 or j < 0 or i >= m or j >= n: continue
             visited.add(nb_state)
-            # main novelty: the step function now uses the mundane representations distance matrix
-            mun_dist_matrix = mun2matrix(M[room_name])
-            cost = mun_dist_matrix[enter_side_current, exit_side_current] + 1  # have to add plus one for the cost of going from one room to the next room
+            cost = mun_dist_matrix[side, other_side] # in this case, we compute the cost with the distance matrix
             heapq.heappush(queue, (steps + cost, nb_state))
+
+        # the 4th neighbour is the door of the neighbouring block that is next to this door, exactly 1 step away
+        # we find it by using the door side (N, E, S, W) to infer which side we step. E.g. if we are east door, we step to i+0, j+1
+        di, dj = [(-1, 0), (0, 1), (1, 0), (0, -1)][side]  #
+        ni, nj = i + di, j + dj
+        # then the neighbours state is that block, but opposite site since we enter there
+        nb_state = ((ni, nj), opposite[side])
+        if 0 <= ni < m and 0 <= nj < n and nb_state not in visited:
+            visited.add(nb_state)
+            heapq.heappush(queue, (steps + 1, nb_state))
 
     return -1
 
