@@ -1,4 +1,4 @@
-input = open("12t").read()
+input = open("12").read()
 from collections import deque
 import heapq
 import numpy as np
@@ -61,7 +61,7 @@ def mun2matrix(mun):
     return dist
 
 
-def solve_rec_room_dijkstra(room, start, end):
+def solve_rec_room_dijkstra(room, start, end, child_distances=None):
     # in this case, the state is a door
     # a door is represented by the owning block coords (i,j) and side where it sits on this block (side)
     # so the state is (i, j), door = state
@@ -88,7 +88,10 @@ def solve_rec_room_dijkstra(room, start, end):
         if state == end: return steps
         (i, j), side = state
         room_name = room[i][j]
-        mun_dist_matrix = mun2matrix(M[room_name])
+        if child_distances is None:
+            room_distances = mun2matrix(M[room_name])
+        else:
+            room_distances = child_distances[room_name]
 
         # for each state, we have 4 neighbours:
         # the 3 (other) doors of the room we are in, and the 1 door of the room that may be connected to this door
@@ -96,7 +99,7 @@ def solve_rec_room_dijkstra(room, start, end):
         # first, we simulate the 3 other doors in this room
         for other_side in {N, E, S, W} - {side}:
             nb_state = ((i, j), other_side)
-            cost = mun_dist_matrix[side, other_side] # in this case, we compute the cost with the distance matrix
+            cost = room_distances[side, other_side]
             if cost == np.inf: continue  # no route possible
             if nb_state not in visited:
                 heapq.heappush(queue, (steps + cost, nb_state))
@@ -195,22 +198,44 @@ for (k,v) in R.items():
 plt.show()
 
 # this allows to simplify rec2matrix from before. in some ways it becomes similar now to mun 2 matrix
-def rec2matrix_simplified(rec):
+def rec2matrix_simplified(rec, child_distances=None):
     room = rec.split("\n")
     m = len(room)
     n = len(room[0])
     # we know we only need the doors in the middle
     # so the distance matrix is simple N E S W again
-    doors = [(0, n//2), (m//2, n-1), (m-1, n//2), (m//2, 0)]
+    doors = [((0, n//2), N), ((m//2, n-1), E),
+             ((m-1, n//2), S), ((m//2, 0), W)]
     dist = np.zeros((4, 4))
     for i, entrance in enumerate(doors):
         for j, exit in enumerate(doors):
-            dist[i,j] = solve_rec_room_dijkstra(room, entrance, exit)
+            dist[i,j] = solve_rec_room_dijkstra(room, entrance, exit, child_distances)
     return dist
 
 # honestly i dont like this fucking puzzle, if you would know this stupid shit that only middle doors exist
 # then i could have just taken a simpler appraoch form the beginning! fuck puzzles like this
 
+# finally we can solve
+# first, we create the mundante 4x4 distance matrix (since we know only 1 door (the middle door) per side opens)
+mundane = {name: mun2matrix(room) for name, room in M.items()}
 
+# then we can compute the recursive distance matrix: here its the stupid implied knowledge of the puzzle that tells us
+# that only 4 doors are open, again one per side, the others are closed
+# this means, we can create a 4x4 distance matrix using rec2matrix_simplified
+# for the general case, we would need to compute a 4 x (num doors per side) distance matrix
+recursive = {name: rec2matrix_simplified(room, mundane) for name, room in R.items()}
+
+# repeat this shit: since no matter how many recursions, it always stays just the middle doors
+after_1 = {name: rec2matrix_simplified(room, recursive) for name, room in R.items()}
+after_2 = {name: rec2matrix_simplified(room, after_1) for name, room in R.items()}
+after_3 = {name: rec2matrix_simplified(room, after_2) for name, room in R.items()}
+after_4 = {name: rec2matrix_simplified(room, after_3) for name, room in R.items()}
+after_5 = {name: rec2matrix_simplified(room, after_4) for name, room in R.items()}
+after_6 = {name: rec2matrix_simplified(room, after_5) for name, room in R.items()}
+after_7 = {name: rec2matrix_simplified(room, after_6) for name, room in R.items()}
+after_8 = {name: rec2matrix_simplified(room, after_7) for name, room in R.items()}
+
+# finally, 8 recursions applied to door T, we compute the path from west to east
+print(after_8["T"][W, E])
 
 
