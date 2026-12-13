@@ -21,6 +21,10 @@ opposite = {
     W: E
 }
 
+INFINITY = 1000000000000000000000
+
+D = len(rooms)
+
 def solve_mun_room_bfs(room, start, end):
     if start == end: return 0
     m = len(room)
@@ -41,7 +45,7 @@ def solve_mun_room_bfs(room, start, end):
             if room[i][j] == "#": continue
             visited.add(nb)
             queue.append((nb, steps + 1))
-    return -1
+    return INFINITY
 
 # transforms mundane room to distance matrix
 @cache
@@ -73,7 +77,7 @@ def solve_rec_room_dijkstra(room, start, end):
     visited = {start}
     while queue:
         steps, (coords, enter_side_current) = heapq.heappop(queue)
-        if coords == end: return steps
+        if coords == end[0]: return steps
         room_name = room[coords[0]][coords[1]]
         nbs = [(coords[0] + a[0], coords[1] + a[1]) for a in [(-1,0), (0, 1), (1, 0), (0, -1)]]
         # skip nbs which were already seen, leave the room, or run into walls
@@ -85,15 +89,15 @@ def solve_rec_room_dijkstra(room, start, end):
             visited.add(nb_state)
             # main novelty: the step function now uses the mundane representations distance matrix
             mun_dist_matrix = mun2matrix(M[room_name])
-            cost = mun_dist_matrix[enter_side_current, exit_side_current]
+            cost = mun_dist_matrix[enter_side_current, exit_side_current] + 1  # have to add plus one for the cost of going from one room to the next room
             heapq.heappush(queue, (steps + cost, nb_state))
 
     return -1
 
 # transforms a recursive room into mundane rooms
-# a recursive room has 5 entrances per side, the 5x5 mundane room too. We return a 20x20 distance matrix between each door
+# a recursive room has 5 (D) entrances per side, the 5x5 mundane room too. We return a 20x20 (4Dx4D) distance matrix between each door
 def rec2matrix(rec):
-    dist = np.zeros((20,20))
+    dist = np.zeros((4 * D,4 * D))
     room = rec.split("\n")
     m = len(room)
     n = len(room[0])
@@ -120,7 +124,7 @@ def rec2matrix(rec):
         ((2, 0), W),
         ((1, 0), W),
     ]
-    exits = [(door, opposite[side]) for door, side in entrances]
+    exits = entrances
     for i, entrance in enumerate(entrances):
         for j, exit in enumerate(exits):
             dist[i,j] = solve_rec_room_dijkstra(room, entrance, exit)
