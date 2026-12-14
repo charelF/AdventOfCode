@@ -1,6 +1,6 @@
 import re
 
-input = open("7t").read()
+input = open("7").read()
 
 def compute_is_from(a, c1, c2): 
     return (a[0] + c1, a[1] + c2)
@@ -41,4 +41,37 @@ def solve(x):
 
 print(solve("SHOVEL"))
 
+# part 2
+# actually its just equations
+# coordinate = complex number
 
+from sympy import Eq, I, Symbol, linsolve
+
+IS_FROM = re.compile(r"(\w+) is ([+-]\d+),([+-]\d+) from (\w+)")
+IS_AT = re.compile(r"(\w+) is at (-?\d+),(-?\d+)")
+IS_BETWEEN = re.compile(r"(\w+) is between (\w+) and (\w+)")
+
+equations = []
+
+symbols = {}
+def symbol(name):
+    if name not in symbols:
+        symbols[name] = Symbol(name)
+    return symbols[name]
+
+for line in input.split("\n"):
+    if match := IS_FROM.fullmatch(line):
+        name, x, y, ref = match.groups()
+        equations.append(Eq(symbol(name), symbol(ref) + int(x) + I * int(y)))
+    if match := IS_AT.fullmatch(line):
+        name, x, y = match.groups()
+        equations.append(Eq(symbol(name), int(x) + I * int(y)))
+    if match := IS_BETWEEN.fullmatch(line):
+        name, ref1, ref2 = match.groups()
+        equations.append(Eq(2 * symbol(name), symbol(ref1) + symbol(ref2)))
+
+unknowns = tuple(symbols.values())
+print(unknowns)
+(solution,) = linsolve(equations, unknowns)  # there is just one solution
+
+print(solution[unknowns.index(symbol("X"))])
