@@ -2,6 +2,12 @@
 
 ## Favourites
 
+### 2026-D11 oneline
+
+```python
+[exec(line + " else acc" if "if" in line else line) for line in ["acc = 2026"] + open("11").read().split("\n") + ["print(acc)"]]
+```
+
 ### 2025-D2-P2 golfed
 
 ```kotlin
