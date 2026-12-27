@@ -1,6 +1,6 @@
 use std::fs::File;
-use std::io::{BufRead, BufReader};
 use std::io::Result;
+use std::io::{BufRead, BufReader};
 
 pub fn day1() -> Result<()> {
     let file = File::open("src/input/1").expect("Cant read file");
