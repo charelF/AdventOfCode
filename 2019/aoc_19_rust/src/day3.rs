@@ -29,10 +29,7 @@ pub fn run() -> Result<()> {
             });
             a
         })
-        .into_iter()
-        .flatten()
-        .map(|(_, s)| s)
-        .min();
+        .and_then(|totals| totals.into_values().min());
 
     println!("p2: {p2:?}");
 
@@ -87,13 +84,19 @@ fn word_to_dir(word: &str) -> ((i32, i32), i32) {
 }
 
 /*
-
 Lessons learned
 
+(1)
 String owns its text. &str borrows text.
 
+(2)
+In python, we can have lambda like this: 
 
+squares = list(map(lambda n: n * n, [1, 2, 3]))
 
+in rust, the equivalent would be
 
+let squares = [1, 2, 3].into_iter().map(|n| n * n).collect();
 
+So:  |n| n * n == lambda n: n * n
 */
