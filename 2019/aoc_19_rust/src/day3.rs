@@ -18,12 +18,13 @@ pub fn run() -> Result<()> {
     let p2 = input
         .lines()
         .map(line_to_trace)
+        // we reduce the maps, by taking the intersection of their keys and the sum of their steps
         .reduce(|mut a, b| {
-            a.retain(|key, product| {
+            a.retain(|key, sum| {
                 let Some(&value) = b.get(key) else {
                     return false;
                 };
-                *product += value;
+                *sum += value;
                 true
             });
             a
@@ -90,16 +91,6 @@ fn word_to_dir(word: &str) -> ((i32, i32), i32) {
 Lessons learned
 
 String owns its text. &str borrows text.
-
-
-
-
-
-
-
-
-
-
 
 
 
