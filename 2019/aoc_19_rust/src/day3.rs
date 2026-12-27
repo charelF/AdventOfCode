@@ -1,5 +1,5 @@
 use std::io::Result;
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
 
 pub fn run() -> Result<()> {
@@ -7,13 +7,31 @@ pub fn run() -> Result<()> {
     
     let p1 = input.lines()
     .map(line_to_set)
-    .reduce(|a, b| &a & &b)
+    .reduce(|a, b| &a & &b) // we fold the sets into themselves with set intersection
     .into_iter()
     .flatten()
-    .map(|(x, y)| x.abs() + y.abs())
+    .map(|(x, y)| x.abs() + y.abs()) // then we map each coordinate to its l1 norm (manhattan distance)
     .min();
 
     println!("p1: {p1:?}");
+
+    let p2 = input.lines()
+    .map(line_to_trace)
+.reduce(|mut a, b| {
+        a.retain(|key, product| {
+            let Some(&value) = b.get(key) else {
+                return false;
+            };
+            *product += value;
+            true
+        });
+        a
+    })    .into_iter()
+    .flatten()
+    .map(|(_, s)| s)
+    .min();
+
+    println!("p2: {p2:?}");
 
     Ok(())
 }
@@ -27,6 +45,23 @@ fn line_to_set(line: &str) -> HashSet<(i32, i32)> {
         for _ in 1..=dist {
             current = (current.0 + diff.0, current.1 + diff.1); 
             points.insert(current);
+        }
+    }
+    return points
+}
+
+fn line_to_trace(line: &str) -> HashMap<(i32, i32), i32> {
+    let mut current  = (0, 0);
+    let mut points = HashMap::new();
+
+    let mut steps = 0;
+    for word in line.split(",") {
+        let (diff, dist) = word_to_dir(word);
+        for _ in 1..=dist {
+            current = (current.0 + diff.0, current.1 + diff.1); 
+            steps += 1;
+            // get the entry, and only if its empty, inser step count
+            points.entry(current).or_insert(steps);
         }
     }
     return points
