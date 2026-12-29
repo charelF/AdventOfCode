@@ -2,7 +2,7 @@ use std::fs::File;
 use std::io::Result;
 use std::io::{BufRead, BufReader};
 
-pub fn day1() -> Result<()> {
+pub fn run() -> Result<()> {
     let file = File::open("src/input/1").expect("Cant read file");
     let reader = BufReader::new(file);
 

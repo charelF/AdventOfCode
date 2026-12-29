@@ -90,7 +90,7 @@ Lessons learned
 String owns its text. &str borrows text.
 
 (2)
-In python, we can have lambda like this: 
+In python, we can have lambda like this:
 
 squares = list(map(lambda n: n * n, [1, 2, 3]))
 

@@ -1,7 +1,10 @@
 mod day1;
 mod day3;
+mod day4;
 
 fn main() {
-    day1::day1().unwrap();
+    day1::run().unwrap();
+
     day3::run().unwrap();
+    day4::run().unwrap();
 }
