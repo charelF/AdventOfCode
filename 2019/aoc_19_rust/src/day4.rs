@@ -3,12 +3,14 @@ use std::io::Result;
 pub fn run() -> Result<()> {
     let low = 356261;
     let high = 846303;
-    let mut valid_nums = 0;
+    let mut p1 = 0;
+    let mut p2 = 0;
 
     for num in low..=high {
         let mut adjacent_pair_found: bool = false;
         let mut non_decreasing: bool = true;
         let text = num.to_string();
+
         let mut digits = text.chars().map(|ch| ch.to_digit(10).unwrap() as i32);
         let mut prev = digits.next().unwrap();
         for curr in digits {
@@ -23,11 +25,20 @@ pub fn run() -> Result<()> {
         }
 
         if adjacent_pair_found && non_decreasing {
-            valid_nums += 1
+            p1 += 1
+        }
+
+        // part 2 check: at least one digit must be there exactly twice
+        let exactly_twice = ('0'..='9').any(|c| text.chars().filter(|&ch| ch == c).count() == 2);
+
+        if adjacent_pair_found && non_decreasing && exactly_twice {
+            p2 += 1
         }
     }
 
-    println!("p1: {valid_nums}");
+    println!("p1: {p1}");
+
+    println!("p2: {p2}");
 
     Ok(())
 }
