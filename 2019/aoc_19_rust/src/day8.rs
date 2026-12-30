@@ -1,5 +1,5 @@
-use std::io::Result;
 use ndarray::Array3;
+use std::io::Result;
 
 pub fn run() -> Result<()> {
     let w: usize = 25;
@@ -17,18 +17,19 @@ pub fn run() -> Result<()> {
     let pixels = iter.collect();
 
     // from_shape_vec takes ownership of the buffer and gives it a shape without copying.
-    let arr = Array3::from_shape_vec((d, h, w), pixels).expect("pixel count must match the image shape");
+    let arr =
+        Array3::from_shape_vec((d, h, w), pixels).expect("pixel count must match the image shape");
 
     // So at this point, only arr and input own data, the others dont own it anymore
     // The line below is therefore illegal and fails with error: borrow of moved value: `pixels` - value borrowed here after move
     // println!("{pixels:?}");
 
-    // find the layer that contains the fewest 0 digits. 
-    // On that layer, what is the number of 1 digits multiplied by the number of 2 digits?
     let p1 = arr
-    .axis_iter(ndarray::Axis(0))
-    .min_by_key(|layer| count(layer, 0))
-    .map(|layer| count(&layer, 1) * count(&layer, 2));
+        .axis_iter(ndarray::Axis(0))
+        // find the layer that contains the fewest 0 digits.
+        .min_by_key(|layer| count(layer, 0))
+        // On that layer, what is the number of 1 digits multiplied by the number of 2 digits?
+        .map(|layer| count(&layer, 1) * count(&layer, 2));
 
     println!("p1: {p1:?}");
 
