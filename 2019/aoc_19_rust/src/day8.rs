@@ -33,12 +33,32 @@ pub fn run() -> Result<()> {
 
     println!("p1: {p1:?}");
 
+    // For p2 we just need to find the first non transparent pixel
+    let image = arr.map_axis(ndarray::Axis(0), reduce);
+
+    // We write it to a file for inspection
+    let mut text = String::new();
+    for row in image.rows() {
+        let line: String = row
+            .iter()
+            .map(|&pixel| if pixel == 1 { "██" } else { "  " })
+            .collect();
+        text.push_str(&line);
+        text.push('\n');
+    }
+
+    std::fs::write("src/output/8", text)?;
+
     Ok(())
 }
 
 // count receives a reference to a 2D view (layer) and a digit, then iterates over the view to count occurences of the digit
 fn count(layer: &ndarray::ArrayView2<'_, i32>, digit: i32) -> usize {
     layer.iter().filter(|&&pixel| pixel == digit).count()
+}
+
+fn reduce(stack: ndarray::ArrayView1<'_, i32>) -> i32 {
+    stack.iter().copied().find(|&pixel| pixel != 2).unwrap_or(2)
 }
 
 /*
