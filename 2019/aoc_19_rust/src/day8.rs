@@ -1,0 +1,53 @@
+use std::io::Result;
+use ndarray::Array3;
+
+pub fn run() -> Result<()> {
+    let w: usize = 25;
+    let h: usize = 6;
+
+    // read_to_string reads the input into a String that owns it then.
+    let input = std::fs::read_to_string("src/input/8")?;
+    let input = input.trim_end();
+    let d: usize = input.len() / (w * h);
+
+    // The iterator borrows the String, into an iterator that allows to consume it as i32 values
+    let iter = input.chars().map(|ch| ch.to_digit(10).unwrap() as i32);
+
+    // Now we consume them into a vector (list) pixels that owns its buffer
+    let pixels = iter.collect();
+
+    // from_shape_vec takes ownership of the buffer and gives it a shape without copying.
+    let arr = Array3::from_shape_vec((d, h, w), pixels).expect("pixel count must match the image shape");
+
+    // So at this point, only arr and input own data, the others dont own it anymore
+    // The line below is therefore illegal and fails with error: borrow of moved value: `pixels` - value borrowed here after move
+    // println!("{pixels:?}");
+
+    // find the layer that contains the fewest 0 digits. 
+    // On that layer, what is the number of 1 digits multiplied by the number of 2 digits?
+    let p1 = arr
+    .axis_iter(ndarray::Axis(0))
+    .min_by_key(|layer| count(layer, 0))
+    .map(|layer| count(&layer, 1) * count(&layer, 2));
+
+    println!("p1: {p1:?}");
+
+    Ok(())
+}
+
+// count receives a reference to a 2D view (layer) and a digit, then iterates over the view to count occurences of the digit
+fn count(layer: &ndarray::ArrayView2<'_, i32>, digit: i32) -> usize {
+    layer.iter().filter(|&&pixel| pixel == digit).count()
+}
+
+/*
+Learnings
+
+usize is unsigned and matches the platform’s pointer width (usually 64 bits). Rust uses it for lengths and indices.
+
+i32 is always 32 bits and can hold negative numbers.
+
+In this day, we use usize for w,h,d because it matches input.len and its the type that ndarray expects
+
+
+*/
