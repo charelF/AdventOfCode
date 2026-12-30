@@ -79,4 +79,11 @@ i32 is always 32 bits and can hold negative numbers.
 In this day, we use usize for w,h,d because it matches input.len and its the type that ndarray expects
 
 
+The render function signature reveals what it can do
+    image: &Array2<i32>      -> borrows the image and lets render read pixels, but blocks writes
+    image: &mut Array2<i32>  -> borrows image exclusively and lets us write to it. but the caller still owns it and sees the changes
+    image: Array2<i32>       -> takes ownership of the image, the image is moved into the function. the caller loses ownership and can not use it anymore after. the function may return it though
+
+Note that these parameter types decide only ownershipe. The function can clone/copy the array in any of the 3 cases.
+
 */
