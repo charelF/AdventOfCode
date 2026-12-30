@@ -33,21 +33,12 @@ pub fn run() -> Result<()> {
 
     println!("p1: {p1:?}");
 
-    // For p2 we just need to find the first non transparent pixel
+    // We reduce the image by reducing all the layers across depth to their first non transparent pixel
     let image = arr.map_axis(ndarray::Axis(0), reduce);
 
     // We write it to a file for inspection
-    let mut text = String::new();
-    for row in image.rows() {
-        let line: String = row
-            .iter()
-            .map(|&pixel| if pixel == 1 { "██" } else { "  " })
-            .collect();
-        text.push_str(&line);
-        text.push('\n');
-    }
 
-    std::fs::write("src/output/8", text)?;
+    std::fs::write("src/output/8", render(&image))?;
 
     Ok(())
 }
@@ -57,8 +48,25 @@ fn count(layer: &ndarray::ArrayView2<'_, i32>, digit: i32) -> usize {
     layer.iter().filter(|&&pixel| pixel == digit).count()
 }
 
+// receives stack, which is a 1D view of numbers (pixels) along the depth of the array. The view borrows pixels from arr
+// stack.iter() yields references to those pixels, copied then reads them such that find can compare.
 fn reduce(stack: ndarray::ArrayView1<'_, i32>) -> i32 {
     stack.iter().copied().find(|&pixel| pixel != 2).unwrap_or(2)
+}
+
+// render receives a reference to an array (we could also do a view, but in this case we use the full array so a reference also works)
+// and creates a string that is then filled by looping over the image
+fn render(image: &ndarray::Array2<i32>) -> String {
+    let mut text = String::new();
+    for row in image.rows() {
+        let line: String = row
+            .iter()
+            .map(|&pixel| if pixel == 1 { "██" } else { "  " })
+            .collect();
+        text.push_str(&line);
+        text.push('\n');
+    }
+    text
 }
 
 /*
