@@ -40,6 +40,8 @@ pub fn run() -> Result<()> {
 
     std::fs::write("src/output/8", render(&image))?;
 
+    println!("p2: done");
+
     Ok(())
 }
 
