@@ -4,11 +4,18 @@ mod day3;
 mod day4;
 mod day8;
 
-fn main() {
-    day1::run().unwrap();
-    day2::run().unwrap();
-    day3::run().unwrap();
-    day4::run().unwrap();
+macro_rules! run_day {
+    ($day:ident) => {{
+        println!("{}", stringify!($day));
+        $day::run().unwrap();
+        println!()
+    }};
+}
 
-    day8::run().unwrap();
+fn main() {
+    run_day!(day1);
+    run_day!(day2);
+    run_day!(day3);
+    run_day!(day4);
+    run_day!(day8);
 }
