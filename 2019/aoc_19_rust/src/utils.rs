@@ -1,7 +1,6 @@
-use std::io::{BufRead, BufReader, Result};
 use std::fs::File;
+use std::io::{BufRead, BufReader, Result};
 use std::str::FromStr;
-
 
 pub fn read_to_vec<T: FromStr>(path: &str) -> Result<Vec<T>>
 where
@@ -13,7 +12,7 @@ where
     for field in BufReader::new(file).split(b',') {
         let bytes = field?;
         let text = std::str::from_utf8(&bytes).unwrap();
-        
+
         list.push(text.trim().parse::<T>().unwrap());
     }
 

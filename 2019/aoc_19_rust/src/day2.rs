@@ -19,7 +19,7 @@ pub fn run() -> Result<()> {
             let p2_result = intcode_d2(p2_candidate);
             if p2_result[0] == 19690720 {
                 println!("p2: {}", 100 * noun + verb);
-                return Ok(())
+                return Ok(());
             }
         }
     }
@@ -31,13 +31,13 @@ fn intcode_d2(mut program: Vec<usize>) -> Vec<usize> {
     for i in (0..program.len()).step_by(4) {
         match program[i] {
             1 => {
-                let dest = program[i+3];
-                program[dest] = program[program[i+1]] + program[program[i+2]]
-            },
+                let dest = program[i + 3];
+                program[dest] = program[program[i + 1]] + program[program[i + 2]]
+            }
             2 => {
-                let dest = program[i+3];
-                program[dest] = program[program[i+1]] * program[program[i+2]]
-            },
+                let dest = program[i + 3];
+                program[dest] = program[program[i + 1]] * program[program[i + 2]]
+            }
             99 => break,
             other => panic!("Invalid opcode {other} at position {i}; program: {program:?}"),
         }

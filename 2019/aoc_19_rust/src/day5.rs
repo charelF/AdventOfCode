@@ -1,5 +1,5 @@
-use std::{io::Result, println};
 use std::collections::VecDeque;
+use std::{io::Result, println};
 
 use crate::utils::read_to_vec;
 
@@ -18,7 +18,9 @@ pub fn intcode_d5(mut program: Vec<i64>, mut inputs: VecDeque<i64>) -> VecDeque<
     let mut i = 0;
     let mut outputs = VecDeque::new();
     loop {
-        if i >= program.len() { break }
+        if i >= program.len() {
+            break;
+        }
 
         let instr = program[i];
         let opcode = instr % 100;
@@ -26,27 +28,47 @@ pub fn intcode_d5(mut program: Vec<i64>, mut inputs: VecDeque<i64>) -> VecDeque<
 
         match opcode {
             1 => {
-                let dest = program[i+3] as usize;
-                let param1 = if modes.0 == 0 { program[program[i+1] as usize] } else { program[i+1] };
-                let param2 = if modes.1 == 0 { program[program[i+2] as usize] } else { program[i+2] };
+                let dest = program[i + 3] as usize;
+                let param1 = if modes.0 == 0 {
+                    program[program[i + 1] as usize]
+                } else {
+                    program[i + 1]
+                };
+                let param2 = if modes.1 == 0 {
+                    program[program[i + 2] as usize]
+                } else {
+                    program[i + 2]
+                };
                 program[dest] = param1 + param2;
                 i += 4;
-            },
+            }
             2 => {
-                let dest = program[i+3] as usize;
-                let param1 = if modes.0 == 0 { program[program[i+1] as usize] } else { program[i+1] };
-                let param2 = if modes.1 == 0 { program[program[i+2] as usize] } else { program[i+2] };
+                let dest = program[i + 3] as usize;
+                let param1 = if modes.0 == 0 {
+                    program[program[i + 1] as usize]
+                } else {
+                    program[i + 1]
+                };
+                let param2 = if modes.1 == 0 {
+                    program[program[i + 2] as usize]
+                } else {
+                    program[i + 2]
+                };
                 program[dest] = param1 * param2;
                 i += 4;
-            },
+            }
             3 => {
-                let dest = program[i+1] as usize;
+                let dest = program[i + 1] as usize;
                 let input = inputs.pop_front().unwrap();
                 program[dest] = input;
                 i += 2;
-            },
+            }
             4 => {
-                let target = if modes.0 == 0 { program[program[i+1] as usize] } else { program[i+1] };
+                let target = if modes.0 == 0 {
+                    program[program[i + 1] as usize]
+                } else {
+                    program[i + 1]
+                };
                 outputs.push_back(target);
                 i += 2;
             }
