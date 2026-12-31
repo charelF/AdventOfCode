@@ -3,7 +3,7 @@ use std::{io::Result, println};
 use crate::utils::read_to_vec;
 
 pub fn run() -> Result<()> {
-    let program: Vec<usize> = read_to_vec("src/input/2")?;
+    let program = read_to_vec("src/input/2")?;
 
     let mut p1_program = program.clone();
     p1_program[1] = 12;
