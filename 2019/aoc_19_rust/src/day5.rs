@@ -31,31 +31,15 @@ pub fn intcode_d5(mut program: Vec<i64>, mut inputs: VecDeque<i64>) -> VecDeque<
         match opcode {
             1 => {
                 let dest = program[i + 3] as usize;
-                let param1 = if modes.0 == 0 {
-                    program[program[i + 1] as usize]
-                } else {
-                    program[i + 1]
-                };
-                let param2 = if modes.1 == 0 {
-                    program[program[i + 2] as usize]
-                } else {
-                    program[i + 2]
-                };
+                let param1 = get_param(&program, i + 1, modes.0);
+                let param2 = get_param(&program, i + 2, modes.1);
                 program[dest] = param1 + param2;
                 i += 4;
             }
             2 => {
                 let dest = program[i + 3] as usize;
-                let param1 = if modes.0 == 0 {
-                    program[program[i + 1] as usize]
-                } else {
-                    program[i + 1]
-                };
-                let param2 = if modes.1 == 0 {
-                    program[program[i + 2] as usize]
-                } else {
-                    program[i + 2]
-                };
+                let param1 = get_param(&program, i + 1, modes.0);
+                let param2 = get_param(&program, i + 2, modes.1);
                 program[dest] = param1 * param2;
                 i += 4;
             }
@@ -66,43 +50,23 @@ pub fn intcode_d5(mut program: Vec<i64>, mut inputs: VecDeque<i64>) -> VecDeque<
                 i += 2;
             }
             4 => {
-                let target = if modes.0 == 0 {
-                    program[program[i + 1] as usize]
-                } else {
-                    program[i + 1]
-                };
+                let target = get_param(&program, i + 1, modes.0);
                 outputs.push_back(target);
                 i += 2;
             }
             5 => {
-                let param1 = if modes.0 == 0 {
-                    program[program[i + 1] as usize]
-                } else {
-                    program[i + 1]
-                };
+                let param1 = get_param(&program, i + 1, modes.0);
                 if param1 != 0 {
-                    let param2 = if modes.1 == 0 {
-                        program[program[i + 2] as usize]
-                    } else {
-                        program[i + 2]
-                    };
+                    let param2 = get_param(&program, i + 2, modes.1);
                     i = param2 as usize;
                 } else {
                     i += 3;
                 }
             }
             6 => {
-                let param1 = if modes.0 == 0 {
-                    program[program[i + 1] as usize]
-                } else {
-                    program[i + 1]
-                };
+                let param1 = get_param(&program, i + 1, modes.0);
                 if param1 == 0 {
-                    let param2 = if modes.1 == 0 {
-                        program[program[i + 2] as usize]
-                    } else {
-                        program[i + 2]
-                    };
+                    let param2 = get_param(&program, i + 2, modes.1);
                     i = param2 as usize;
                 } else {
                     i += 3;
@@ -110,31 +74,15 @@ pub fn intcode_d5(mut program: Vec<i64>, mut inputs: VecDeque<i64>) -> VecDeque<
             }
             7 => {
                 let dest = program[i + 3] as usize;
-                let param1 = if modes.0 == 0 {
-                    program[program[i + 1] as usize]
-                } else {
-                    program[i + 1]
-                };
-                let param2 = if modes.1 == 0 {
-                    program[program[i + 2] as usize]
-                } else {
-                    program[i + 2]
-                };
+                let param1 = get_param(&program, i + 1, modes.0);
+                let param2 = get_param(&program, i + 2, modes.1);
                 program[dest] = if param1 < param2 { 1 } else { 0 };
                 i += 4;
             }
             8 => {
                 let dest = program[i + 3] as usize;
-                let param1 = if modes.0 == 0 {
-                    program[program[i + 1] as usize]
-                } else {
-                    program[i + 1]
-                };
-                let param2 = if modes.1 == 0 {
-                    program[program[i + 2] as usize]
-                } else {
-                    program[i + 2]
-                };
+                let param1 = get_param(&program, i + 1, modes.0);
+                let param2 = get_param(&program, i + 2, modes.1);
                 program[dest] = if param1 == param2 { 1 } else { 0 };
                 i += 4;
             }
@@ -144,4 +92,9 @@ pub fn intcode_d5(mut program: Vec<i64>, mut inputs: VecDeque<i64>) -> VecDeque<
         }
     }
     outputs
+}
+
+
+fn get_param(program: & [i64], idx: usize, mode: i64) -> i64 {
+    return if mode == 0 { program[program[idx] as usize] } else { program[idx] }
 }
