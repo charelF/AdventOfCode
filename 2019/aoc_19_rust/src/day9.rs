@@ -6,7 +6,7 @@ use crate::utils::read_to_vec;
 pub fn run() -> Result<()> {
     let program: Vec<i64> = read_to_vec("src/input/9")?;
 
-    let p1 = intcode_d9(program.clone(), VecDeque::from([1]));
+    let p1 = intcode_d9(vec_to_map(program), VecDeque::from([1]));
     println!("p1: {}", p1.back().unwrap());
 
     Ok(())
@@ -17,34 +17,30 @@ fn intcode_d9(mut program: HashMap<usize, i64>, mut inputs: VecDeque<i64>) -> Ve
     let mut outputs = VecDeque::new();
     let mut rb = 0;
     loop {
-        if i >= program.len() {
-            break;
-        }
-
-        let instr = program[i];
+        let instr = read(&program, i);
         let opcode = instr % 100;
         // 0 - position mode. 1 - immediate mode. 2 - relative mode.
         let modes = ((instr / 100) % 10, (instr / 1000) % 10);
 
         match opcode {
             1 => {
-                let dest = program[i + 3] as usize;
+                let dest = read(&program, i + 3);
                 let param1 = get_param(&program, i + 1, modes.0, rb);
                 let param2 = get_param(&program, i + 2, modes.1, rb);
-                program[dest] = param1 + param2;
+                write(&mut program, dest, param1 + param2);
                 i += 4;
             }
             2 => {
-                let dest = program[i + 3] as usize;
+                let dest = read(&program, i + 3);
                 let param1 = get_param(&program, i + 1, modes.0, rb);
                 let param2 = get_param(&program, i + 2, modes.1, rb);
-                program[dest] = param1 * param2;
+                write(&mut program, dest, param1 * param2);
                 i += 4;
             }
             3 => {
-                let dest = program[i + 1] as usize;
+                let dest = read(&program, i + 1);
                 let input = inputs.pop_front().unwrap();
-                program[dest] = input;
+                write(&mut program, dest, input);
                 i += 2;
             }
             4 => {
@@ -55,7 +51,7 @@ fn intcode_d9(mut program: HashMap<usize, i64>, mut inputs: VecDeque<i64>) -> Ve
             5 => {
                 let param1 = get_param(&program, i + 1, modes.0, rb);
                 if param1 != 0 {
-                    i = get_param(&program, i + 2, modes.1, rb) as usize;
+                    i = get_param(&program, i + 2, modes.1, rb);
                 } else {
                     i += 3;
                 }
@@ -63,23 +59,23 @@ fn intcode_d9(mut program: HashMap<usize, i64>, mut inputs: VecDeque<i64>) -> Ve
             6 => {
                 let param1 = get_param(&program, i + 1, modes.0, rb);
                 if param1 == 0 {
-                    i = get_param(&program, i + 2, modes.1, rb) as usize;
+                    i = get_param(&program, i + 2, modes.1, rb);
                 } else {
                     i += 3;
                 }
             }
             7 => {
-                let dest = program[i + 3] as usize;
+                let dest = read(&program, i + 3);
                 let param1 = get_param(&program, i + 1, modes.0, rb);
                 let param2 = get_param(&program, i + 2, modes.1, rb);
-                program[dest] = if param1 < param2 { 1 } else { 0 };
+                write(&mut program, dest, if param1 < param2 { 1 } else { 0 });
                 i += 4;
             }
             8 => {
-                let dest = program[i + 3] as usize;
+                let dest = read(&program, i + 3);
                 let param1 = get_param(&program, i + 1, modes.0, rb);
                 let param2 = get_param(&program, i + 2, modes.1, rb);
-                program[dest] = if param1 == param2 { 1 } else { 0 };
+                write(&mut program, dest, if param1 == param2 { 1 } else { 0 });
                 i += 4;
             }
             9 => {
@@ -93,13 +89,24 @@ fn intcode_d9(mut program: HashMap<usize, i64>, mut inputs: VecDeque<i64>) -> Ve
     outputs
 }
 
-fn get_param(program: &[i64], idx: usize, mode: i64, rb: i64) -> i64 {
-    return match mode {
-        0 => program[program[idx] as usize],
-        1 => program[idx],
-        2 => program[(rb + program[idx]) as usize],
+fn get_param(program: &HashMap<usize, i64>, idx: i64, mode: i64, rb: i64) -> i64 {
+    let param = read(program, idx);
+    match mode {
+        0 => read(program, param),
+        1 => param,
+        2 => read(program, rb + param),
         m => panic!("Invalid mode {m}"),
     }
+}
+
+fn read(program: &HashMap<usize, i64>, addr: i64) -> i64 {
+    let addr = usize::try_from(addr).expect("invalid memory address");
+    program.get(&addr).copied().unwrap_or(0)
+}
+
+fn write(program: &mut HashMap<usize, i64>, addr: i64, value: i64) {
+    let addr = usize::try_from(addr).expect("invalid memory address");
+    program.insert(addr, value);
 }
 
 fn vec_to_map<T>(vec: Vec<T>) -> HashMap<usize, T> {
