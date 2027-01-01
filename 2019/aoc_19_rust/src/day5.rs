@@ -73,7 +73,7 @@ pub fn intcode_d5(mut program: Vec<i64>, mut inputs: VecDeque<i64>) -> VecDeque<
                 };
                 outputs.push_back(target);
                 i += 2;
-            },
+            }
             5 => {
                 let param1 = if modes.0 == 0 {
                     program[program[i + 1] as usize]
@@ -90,7 +90,7 @@ pub fn intcode_d5(mut program: Vec<i64>, mut inputs: VecDeque<i64>) -> VecDeque<
                 } else {
                     i += 3;
                 }
-            },
+            }
             6 => {
                 let param1 = if modes.0 == 0 {
                     program[program[i + 1] as usize]
@@ -107,7 +107,7 @@ pub fn intcode_d5(mut program: Vec<i64>, mut inputs: VecDeque<i64>) -> VecDeque<
                 } else {
                     i += 3;
                 }
-            },
+            }
             7 => {
                 let dest = program[i + 3] as usize;
                 let param1 = if modes.0 == 0 {
@@ -122,7 +122,7 @@ pub fn intcode_d5(mut program: Vec<i64>, mut inputs: VecDeque<i64>) -> VecDeque<
                 };
                 program[dest] = if param1 < param2 { 1 } else { 0 };
                 i += 4;
-            },
+            }
             8 => {
                 let dest = program[i + 3] as usize;
                 let param1 = if modes.0 == 0 {
@@ -139,7 +139,6 @@ pub fn intcode_d5(mut program: Vec<i64>, mut inputs: VecDeque<i64>) -> VecDeque<
                 i += 4;
             }
 
-            
             99 => break,
             other => panic!("Invalid opcode {other} at position {i}; program: {program:?}"),
         }
