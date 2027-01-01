@@ -28,58 +28,58 @@ fn intcode_d9(mut program: HashMap<usize, i64>, mut inputs: VecDeque<i64>) -> Ve
 
         match opcode {
             1 => {
-                let param1 = get_value(&program, i + 1, modes.0, rb);
-                let param2 = get_value(&program, i + 2, modes.1, rb);
-                let dest = get_address(&program, i + 3, modes.2, rb);
-                write(&mut program, dest, param1 + param2);
+                let val1 = get_value(&program, i + 1, modes.0, rb);
+                let val2 = get_value(&program, i + 2, modes.1, rb);
+                let addr = get_address(&program, i + 3, modes.2, rb);
+                write(&mut program, addr, val1 + val2);
                 i += 4;
             }
             2 => {
-                let param1 = get_value(&program, i + 1, modes.0, rb);
-                let param2 = get_value(&program, i + 2, modes.1, rb);
-                let dest = get_address(&program, i + 3, modes.2, rb);
-                write(&mut program, dest, param1 * param2);
+                let val1 = get_value(&program, i + 1, modes.0, rb);
+                let val2 = get_value(&program, i + 2, modes.1, rb);
+                let addr = get_address(&program, i + 3, modes.2, rb);
+                write(&mut program, addr, val1 * val2);
                 i += 4;
             }
             3 => {
-                let dest = get_address(&program, i + 1, modes.0, rb);
+                let addr = get_address(&program, i + 1, modes.0, rb);
                 let input = inputs.pop_front().unwrap();
-                write(&mut program, dest, input);
+                write(&mut program, addr, input);
                 i += 2;
             }
             4 => {
-                let target = get_value(&program, i + 1, modes.0, rb);
-                outputs.push_back(target);
+                let val = get_value(&program, i + 1, modes.0, rb);
+                outputs.push_back(val);
                 i += 2;
             }
             5 => {
-                let param1 = get_value(&program, i + 1, modes.0, rb);
-                if param1 != 0 {
+                let val1 = get_value(&program, i + 1, modes.0, rb);
+                if val1 != 0 {
                     i = get_value(&program, i + 2, modes.1, rb);
                 } else {
                     i += 3;
                 }
             }
             6 => {
-                let param1 = get_value(&program, i + 1, modes.0, rb);
-                if param1 == 0 {
+                let val1 = get_value(&program, i + 1, modes.0, rb);
+                if val1 == 0 {
                     i = get_value(&program, i + 2, modes.1, rb);
                 } else {
                     i += 3;
                 }
             }
             7 => {
-                let param1 = get_value(&program, i + 1, modes.0, rb);
-                let param2 = get_value(&program, i + 2, modes.1, rb);
-                let dest = get_address(&program, i + 3, modes.2, rb);
-                write(&mut program, dest, if param1 < param2 { 1 } else { 0 });
+                let val1 = get_value(&program, i + 1, modes.0, rb);
+                let val2 = get_value(&program, i + 2, modes.1, rb);
+                let addr = get_address(&program, i + 3, modes.2, rb);
+                write(&mut program, addr, if val1 < val2 { 1 } else { 0 });
                 i += 4;
             }
             8 => {
-                let param1 = get_value(&program, i + 1, modes.0, rb);
-                let param2 = get_value(&program, i + 2, modes.1, rb);
-                let dest = get_address(&program, i + 3, modes.2, rb);
-                write(&mut program, dest, if param1 == param2 { 1 } else { 0 });
+                let val1 = get_value(&program, i + 1, modes.0, rb);
+                let val2 = get_value(&program, i + 2, modes.1, rb);
+                let addr = get_address(&program, i + 3, modes.2, rb);
+                write(&mut program, addr, if val1 == val2 { 1 } else { 0 });
                 i += 4;
             }
             9 => {
