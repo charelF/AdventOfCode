@@ -4,6 +4,7 @@ mod day3;
 mod day4;
 mod day5;
 mod day8;
+mod day9;
 mod utils;
 
 macro_rules! run_day {
@@ -21,4 +22,5 @@ fn main() {
     run_day!(day4);
     run_day!(day5);
     run_day!(day8);
+    run_day!(day9);
 }

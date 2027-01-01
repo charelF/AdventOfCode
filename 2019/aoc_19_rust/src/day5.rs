@@ -16,7 +16,7 @@ pub fn run() -> Result<()> {
 }
 
 // Receives a program p and runs intcode on it, returns the result
-pub fn intcode_d5(mut program: Vec<i64>, mut inputs: VecDeque<i64>) -> VecDeque<i64> {
+fn intcode_d5(mut program: Vec<i64>, mut inputs: VecDeque<i64>) -> VecDeque<i64> {
     let mut i = 0;
     let mut outputs = VecDeque::new();
     loop {
@@ -57,8 +57,7 @@ pub fn intcode_d5(mut program: Vec<i64>, mut inputs: VecDeque<i64>) -> VecDeque<
             5 => {
                 let param1 = get_param(&program, i + 1, modes.0);
                 if param1 != 0 {
-                    let param2 = get_param(&program, i + 2, modes.1);
-                    i = param2 as usize;
+                    i = get_param(&program, i + 2, modes.1) as usize;
                 } else {
                     i += 3;
                 }
@@ -66,8 +65,7 @@ pub fn intcode_d5(mut program: Vec<i64>, mut inputs: VecDeque<i64>) -> VecDeque<
             6 => {
                 let param1 = get_param(&program, i + 1, modes.0);
                 if param1 == 0 {
-                    let param2 = get_param(&program, i + 2, modes.1);
-                    i = param2 as usize;
+                    i = get_param(&program, i + 2, modes.1) as usize;
                 } else {
                     i += 3;
                 }
