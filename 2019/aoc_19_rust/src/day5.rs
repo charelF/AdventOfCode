@@ -94,7 +94,10 @@ pub fn intcode_d5(mut program: Vec<i64>, mut inputs: VecDeque<i64>) -> VecDeque<
     outputs
 }
 
-
-fn get_param(program: & [i64], idx: usize, mode: i64) -> i64 {
-    return if mode == 0 { program[program[idx] as usize] } else { program[idx] }
+fn get_param(program: &[i64], idx: usize, mode: i64) -> i64 {
+    return if mode == 0 {
+        program[program[idx] as usize]
+    } else {
+        program[idx]
+    };
 }
