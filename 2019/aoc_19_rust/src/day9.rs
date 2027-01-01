@@ -80,6 +80,7 @@ fn intcode_d9(mut program: HashMap<usize, i64>, mut inputs: VecDeque<i64>) -> Ve
             }
             9 => {
                 rb += get_param(&program, i + 1, modes.0, rb);
+                i += 2;
             }
 
             99 => break,
