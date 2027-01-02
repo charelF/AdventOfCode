@@ -1,5 +1,5 @@
 use std::io::Result;
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 pub fn run() -> Result<()> {
     let input = std::fs::read_to_string("src/input/6")?;
@@ -38,9 +38,40 @@ pub fn run() -> Result<()> {
             p1 += 1;
         }
     }
-
     println!("p1: {p1:?}");
 
+    // part 2
+    // we have to traverse the tree. Either DFS or BFS.
+    // BFS has the advantage that it finds the shortest path, if all egdes have the same length.
+
+    // DFS: recursive approach or using stack (LIFO)
+    // BFS: recursive approach or using queue (FIFO)
+
+    let you = node_index["YOU"];
+    let santa = node_index["SAN"];
+
+    let mut nodes_to_check = vec![(you, 0)];
+    let mut visited = HashSet::from([you]);
+
+    while nodes_to_check.len() != 0 {
+        let (n, dist) = nodes_to_check.pop().unwrap();
+        if n == santa {
+            println!("p2: {}", dist - 2);
+            return Ok(())
+        }
+        // else we keep searching the children
+        for &c in &nodes[n].children {
+            if visited.insert(c) { // true means it was not yet in
+                nodes_to_check.push((c, dist + 1));
+            }
+        }
+        // and the parent
+        if let Some(parent) = nodes[n].parent {
+            if visited.insert(parent) {
+                nodes_to_check.push((parent, dist + 1));
+            }
+        }
+    }
     Ok(())
 }
 
