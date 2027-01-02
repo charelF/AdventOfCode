@@ -30,6 +30,17 @@ pub fn run() -> Result<()> {
         nodes[child_index].parent = Some(parent_index);
     }
 
+    // for each node, need to count how many parents until we reach the node without parent
+    let mut p1 = 0;
+    for mut node in &nodes {
+        while let Some(parent_index) = node.parent {
+            node = &nodes[parent_index];
+            p1 += 1;
+        }
+    }
+
+    println!("p1: {p1:?}");
+
     Ok(())
 }
 
