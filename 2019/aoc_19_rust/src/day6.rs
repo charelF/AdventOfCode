@@ -6,7 +6,7 @@ pub fn run() -> Result<()> {
     let pairs = input.trim().lines().map(|line| line.split_once(')').unwrap());
 
     // We build and store the nodes inside the nodes lists, this is where they actually live
-    let mut nodes: Vec<Node<'_>> = Vec::new();
+    let mut nodes: Vec<Node> = Vec::new();
     // And we find individual nodes using the node_index, which takes their string name and links to their position in nodes list
     let mut node_index: HashMap<&str, usize> = HashMap::new();
     
@@ -17,7 +17,7 @@ pub fn run() -> Result<()> {
             // we use * to dereference the &mut usize or_insert_with returned
             *node_index.entry(name).or_insert_with(|| {
                 // if the node is not yet in the index, then we create it as new node, name only, no relation yet, and insert it so we get the index
-                let node = Node { value: name, parent: None, children: Vec::new() };
+                let node = Node { parent: None, children: Vec::new() };
                 nodes.push(node);
                 nodes.len() - 1  // we return this index as thats where we inserted the node
             })
@@ -75,8 +75,7 @@ pub fn run() -> Result<()> {
     Ok(())
 }
 
-struct Node<'a> {
-    value: &'a str,
+struct Node {
     parent: Option<usize>,
     children: Vec<usize>,
 }
