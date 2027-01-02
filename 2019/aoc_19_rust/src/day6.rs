@@ -1,5 +1,5 @@
 use std::io::Result;
-use std::collections::{HashMap, HashSet};
+use std::collections::HashMap;
 
 pub fn run() -> Result<()> {
     let input = std::fs::read_to_string("src/input/6")?;
@@ -9,36 +9,26 @@ pub fn run() -> Result<()> {
     let mut nodes: Vec<Node<'_>> = Vec::new();
     // And we find individual nodes using the node_index, which takes their string name and links to their position in nodes list
     let mut node_index: HashMap<&str, usize> = HashMap::new();
-    // create a function to get or create new nodes as we encounter them and returns their index
-    let mut get_or_create = | name | -> usize {
-        // we use * to dereference the &mut usize or_insert_with returned
-        *node_index.entry(name).or_insert_with(|| {
-            // if the node is not yet in the index, then we create it as new node, name only, no relation yet, and insert it so we get the index
-            let node = Node { value: name, parent: None, children: Vec::new() };
-            nodes.push(node);
-            nodes.len() - 1  // we return this index as thats where we inserted the node
-        })
-    };
-
+    
     // child orbits the parent
-    for (mut parent_name, mut child_name) in pairs {
+    for (parent_name, child_name) in pairs {
+        // create a function to get or create new nodes as we encounter them and returns their index
+        let mut get_or_create = | name | -> usize {
+            // we use * to dereference the &mut usize or_insert_with returned
+            *node_index.entry(name).or_insert_with(|| {
+                // if the node is not yet in the index, then we create it as new node, name only, no relation yet, and insert it so we get the index
+                let node = Node { value: name, parent: None, children: Vec::new() };
+                nodes.push(node);
+                nodes.len() - 1  // we return this index as thats where we inserted the node
+            })
+        };
         // first we insert or retrieve parent and child index from our datastructures
         let parent_index = get_or_create(parent_name);
-        let child_index = get_or_create(parent_name);
-        // using the indices we can refer to the actual nodes. child and parent are pointers
-        let parent = &nodes[parent_index];
-        let child = &nodes[child_index];
+        let child_index = get_or_create(child_name);
         // then we encode their relation
-        parent.children.push(child_index);
-        child.parent = Some(parent_index);
+        nodes[parent_index].children.push(child_index);
+        nodes[child_index].parent = Some(parent_index);
     }
-
-
-        //
-    // let objects: HashSet<&str> = pairs.clone().flatten().collect();
-
-    // println!("{input}");
-
 
     Ok(())
 }
